@@ -85,12 +85,16 @@ function isMissingTableError(error: { code?: string; message?: string } | null):
 
 function isMissingRpcError(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
+  const msg = error.message ?? '';
   return (
     error.code === 'PGRST202' ||
     error.code === '42883' ||
-    (error.message?.includes('Could not find the function') ?? false)
+    msg.includes('Could not find the function') ||
+    msg.includes('in the schema cache')
   );
 }
+
+let cachedCreateRpcMode: 'auto' | 'v2' | 'legacy' = 'auto';
 
 function mapStatusHistory(raw: DbHistoryEntry[] | null | undefined): BookingHistoryEntry[] | undefined {
   if (!Array.isArray(raw) || raw.length === 0) return undefined;
@@ -148,32 +152,36 @@ export async function fetchPublicSchedule(): Promise<{
     return { state: 'unconfigured' };
   }
 
-  const [slotsRes, availabilityRes] = await Promise.all([
-    supabase.from('time_slots').select('*').order('sort_order', { ascending: true }),
-    supabase.from('slot_availability').select('date_iso, slot_id, status'),
-  ]);
+  try {
+    const [slotsRes, availabilityRes] = await Promise.all([
+      supabase.from('time_slots').select('*').order('sort_order', { ascending: true }),
+      supabase.from('slot_availability').select('date_iso, slot_id, status'),
+    ]);
 
-  if (slotsRes.error || availabilityRes.error) {
-    const err = slotsRes.error ?? availabilityRes.error;
-    if (isMissingTableError(err)) {
+    if (slotsRes.error || availabilityRes.error) {
+      const err = slotsRes.error ?? availabilityRes.error;
+      if (isMissingTableError(err)) {
+        return { state: 'setup-required' };
+      }
       return { state: 'setup-required' };
     }
+
+    const timeSlots: TimeSlotDefinition[] = ((slotsRes.data as DbTimeSlotRow[]) ?? []).map((row) => ({
+      id: row.id,
+      period: row.period,
+      timeRange: row.time_range,
+      defaultStatus: row.default_status,
+    }));
+
+    const slotOverrides: SlotOverridesMap = {};
+    ((availabilityRes.data as DbSlotAvailabilityRow[]) ?? []).forEach((row) => {
+      slotOverrides[buildSlotOverrideKey(row.date_iso, row.slot_id)] = row.status;
+    });
+
+    return { state: 'connected', timeSlots, slotOverrides };
+  } catch {
     return { state: 'setup-required' };
   }
-
-  const timeSlots: TimeSlotDefinition[] = ((slotsRes.data as DbTimeSlotRow[]) ?? []).map((row) => ({
-    id: row.id,
-    period: row.period,
-    timeRange: row.time_range,
-    defaultStatus: row.default_status,
-  }));
-
-  const slotOverrides: SlotOverridesMap = {};
-  ((availabilityRes.data as DbSlotAvailabilityRow[]) ?? []).forEach((row) => {
-    slotOverrides[buildSlotOverrideKey(row.date_iso, row.slot_id)] = row.status;
-  });
-
-  return { state: 'connected', timeSlots, slotOverrides };
 }
 
 export async function submitBookingToSupabase(
@@ -209,25 +217,50 @@ export async function submitBookingToSupabase(
   };
 
   let usedLegacyRpc = false;
-  let { data, error } = await supabase.rpc('create_booking_atomic', {
-    ...basePayload,
-    p_access_token_hash: accessTokenHash ?? null,
-    p_session_start_time: record.sessionStartTime ?? null,
-    p_session_end_time: record.sessionEndTime ?? null,
-    p_session_duration_minutes: record.sessionDurationMinutes ?? null,
-  });
+  let data: unknown = null;
+  let error: { code?: string; message?: string } | null = null;
 
-  // Backward-compatibility: if the new SQL migration hasn't been executed yet,
-  // retry with the original 18-parameter signature so bookings never break.
-  if (error && isMissingRpcError(error)) {
-    usedLegacyRpc = true;
-    const legacyRes = await supabase.rpc('create_booking_atomic', basePayload);
-    data = legacyRes.data;
-    error = legacyRes.error;
+  try {
+    if (cachedCreateRpcMode !== 'legacy') {
+      const v2Res = await supabase.rpc('create_booking_atomic', {
+        ...basePayload,
+        p_access_token_hash: accessTokenHash ?? null,
+        p_session_start_time: record.sessionStartTime ?? null,
+        p_session_end_time: record.sessionEndTime ?? null,
+        p_session_duration_minutes: record.sessionDurationMinutes ?? null,
+      });
+      data = v2Res.data;
+      error = v2Res.error;
+      if (!error) {
+        cachedCreateRpcMode = 'v2';
+      } else if (isMissingRpcError(error)) {
+        cachedCreateRpcMode = 'legacy';
+      }
+    }
+
+    // Backward-compatibility: if the new SQL migration hasn't been executed yet,
+    // use the original 18-parameter signature so bookings always save.
+    if (cachedCreateRpcMode === 'legacy') {
+      usedLegacyRpc = true;
+      const legacyRes = await supabase.rpc('create_booking_atomic', basePayload);
+      data = legacyRes.data;
+      error = legacyRes.error;
+    }
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Network error while saving booking to Supabase. Please check your connection and try again.';
+    return {
+      ok: false,
+      code: 'ERROR',
+      error: message,
+    };
   }
 
   if (error) {
-    if (error.message?.includes('SLOT_UNAVAILABLE')) {
+    const msg = error.message ?? '';
+    if (msg.toUpperCase().includes('SLOT_UNAVAILABLE')) {
       return {
         ok: false,
         code: 'SLOT_UNAVAILABLE',
@@ -251,20 +284,33 @@ export async function submitBookingToSupabase(
     return {
       ok: false,
       code: 'ERROR',
-      error: error.message || 'Unable to save booking to Supabase. Please try again.',
+      error: msg || 'Unable to save booking to Supabase. Please try again.',
     };
   }
 
-  const payload = data as {
-    id: string;
-    created_at: string;
-    updated_at?: string;
-    status?: string;
-  };
+  const rawPayload = Array.isArray(data) ? data[0] : data;
+  const payload = rawPayload as
+    | {
+        id?: string | number;
+        created_at?: string;
+        updated_at?: string;
+        status?: string;
+      }
+    | null
+    | undefined;
+
+  if (!payload || payload.id === undefined || payload.id === null || String(payload.id).trim() === '') {
+    return {
+      ok: false,
+      code: 'ERROR',
+      error: 'The database did not confirm a booking ID. Please try again.',
+    };
+  }
+
   return {
     ok: true,
-    id: payload.id,
-    createdAt: payload.created_at,
+    id: String(payload.id),
+    createdAt: payload.created_at ?? new Date().toISOString(),
     updatedAt: payload.updated_at,
     status: normalizeBookingStatus(payload.status),
     usedLegacyRpc,

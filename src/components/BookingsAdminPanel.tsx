@@ -35,6 +35,8 @@ import {
 
 interface BookingsAdminPanelProps {
   bookings: BookingRecord[];
+  bookingsError?: string | null;
+  isLoading?: boolean;
   timeSlots: TimeSlotDefinition[];
   slotOverrides: SlotOverridesMap;
   onRefresh: () => void;
@@ -60,6 +62,8 @@ interface BookingsAdminPanelProps {
 
 export function BookingsAdminPanel({
   bookings,
+  bookingsError,
+  isLoading,
   timeSlots,
   slotOverrides,
   onRefresh,
@@ -248,16 +252,20 @@ export function BookingsAdminPanel({
         })}
       </div>
 
-      {panelError && (
+      {(bookingsError || panelError) && (
         <div
           role="alert"
           className="p-gutter-sm px-gutter-md rounded-md bg-light-error-container text-light-on-error-container font-body text-body-sm"
         >
-          {panelError}
+          {panelError ?? bookingsError}
         </div>
       )}
 
-      {filteredBookings.length === 0 ? (
+      {isLoading && bookings.length === 0 ? (
+        <div className="p-gutter-xl rounded-lg border border-dashed border-light-outline-variant text-center font-body text-body-sm text-light-on-surface-variant">
+          Loading bookings from database…
+        </div>
+      ) : filteredBookings.length === 0 ? (
         <div className="p-gutter-xl rounded-lg border border-dashed border-light-outline-variant text-center font-body text-body-sm text-light-on-surface-variant">
           {bookings.length === 0
             ? 'No mentorship bookings have been submitted yet.'

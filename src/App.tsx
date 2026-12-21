@@ -38,11 +38,11 @@ import { deriveSessionTimes, normalizeBookingStatus } from './lib/bookingTime';
 import {
   buildPrivateBookingLink,
   generateBookingAccessToken,
-  hashBookingAccessToken,
   parseBookingLinkParams,
   readStoredBookingTokens,
   removeStoredBookingToken,
   saveStoredBookingToken,
+  tryHashBookingAccessToken,
 } from './lib/bookingTokens';
 import {
   createCalendarEventForBooking,
@@ -105,6 +105,8 @@ export default function App() {
     readStorage(STORAGE_KEYS.bookings, [])
   );
   const [adminBookings, setAdminBookings] = useState<BookingRecord[]>([]);
+  const [adminBookingsLoading, setAdminBookingsLoading] = useState(false);
+  const [adminBookingsError, setAdminBookingsError] = useState<string | null>(null);
   const [timeSlots, setTimeSlots] = useState<TimeSlotDefinition[]>(() =>
     readStorage(STORAGE_KEYS.timeSlots, INITIAL_TIME_SLOTS)
   );
@@ -151,9 +153,17 @@ export default function App() {
   }, []);
 
   const refreshAdminBookings = useCallback(async () => {
-    const result = await fetchAdminBookings();
-    if (result.ok) {
+    setAdminBookingsLoading(true);
+    setAdminBookingsError(null);
+    try {
+      const result = await fetchAdminBookings();
+      if (!result.ok) {
+        setAdminBookingsError(result.error ?? 'Could not load bookings from Supabase.');
+        return;
+      }
       setAdminBookings(result.bookings);
+    } finally {
+      setAdminBookingsLoading(false);
     }
   }, []);
 
@@ -443,7 +453,7 @@ export default function App() {
     // so bookings never silently fall back to localStorage due to a stale state.
     if (supabase) {
       const rawToken = generateBookingAccessToken();
-      const tokenHash = await hashBookingAccessToken(rawToken);
+      const tokenHash = await tryHashBookingAccessToken(rawToken);
       const dbResult = await submitBookingToSupabase(record, tokenHash);
       if (!dbResult.ok) {
         if (dbResult.code === 'SLOT_UNAVAILABLE') {
@@ -454,7 +464,7 @@ export default function App() {
 
       setBackendState('connected');
       let privateLink: string | undefined;
-      if (!dbResult.usedLegacyRpc) {
+      if (!dbResult.usedLegacyRpc && rawToken && tokenHash) {
         saveStoredBookingToken(dbResult.id, rawToken);
         privateLink = buildPrivateBookingLink(dbResult.id, rawToken);
       }
@@ -1045,6 +1055,8 @@ export default function App() {
         timeSlots={timeSlots}
         slotOverrides={slotOverrides}
         bookings={displayedAdminBookings}
+        bookingsError={adminEmail ? adminBookingsError : null}
+        bookingsLoading={adminBookingsLoading}
         onSetSlotStatus={(dateIso, slotId, status) => {
           void handleSetSlotStatus(dateIso, slotId, status);
         }}

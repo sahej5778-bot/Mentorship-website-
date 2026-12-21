@@ -31,6 +31,8 @@ interface SlotAdminModalProps {
   timeSlots: TimeSlotDefinition[];
   slotOverrides: SlotOverridesMap;
   bookings: BookingRecord[];
+  bookingsError?: string | null;
+  bookingsLoading?: boolean;
   onSetSlotStatus: (dateIso: string, slotId: string, status: SlotStatus) => void;
   onAddSlot: (period: SlotPeriod, timeRange: string) => void;
   onUpdateSlot: (slotId: string, period: SlotPeriod, timeRange: string) => void;
@@ -98,6 +100,8 @@ export function SlotAdminModal({
   timeSlots,
   slotOverrides,
   bookings,
+  bookingsError,
+  bookingsLoading,
   onSetSlotStatus,
   onAddSlot,
   onUpdateSlot,
@@ -264,7 +268,7 @@ export function SlotAdminModal({
         {/* One-time SQL setup banner if Supabase tables are missing */}
         {backendState === 'setup-required' && (
           <div className="shrink-0 px-gutter-lg py-gutter-sm bg-light-surface-container border-b border-light-outline-variant font-body text-body-sm text-light-primary">
-            Run <span className="font-mono font-semibold">supabase/schema.sql</span> once in your
+            Run <span className="font-mono font-semibold">supabase/booking_details_migration.sql</span> once in your
             Supabase SQL Editor to enable live cloud sync and admin sign-in. Until then, changes
             stay in this browser only.
           </div>
@@ -355,7 +359,10 @@ export function SlotAdminModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('bookings')}
+                  onClick={() => {
+                    setActiveTab('bookings');
+                    onRefreshBookings();
+                  }}
                   className={`flex-1 px-gutter-sm py-gutter-xs rounded-md font-label text-label-sm transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'bookings'
                       ? 'bg-light-primary text-light-on-primary'
@@ -588,6 +595,8 @@ export function SlotAdminModal({
               {activeTab === 'bookings' && (
                 <BookingsAdminPanel
                   bookings={bookings}
+                  bookingsError={bookingsError}
+                  isLoading={bookingsLoading}
                   timeSlots={timeSlots}
                   slotOverrides={slotOverrides}
                   onRefresh={onRefreshBookings}

@@ -6,10 +6,17 @@ export type BookingTokenMap = Record<string, string>;
  * Generates a cryptographically secure 32-byte random access token (64 hex chars).
  * Only the SHA-256 hash is sent to and stored in Supabase.
  */
-export function generateBookingAccessToken(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+export function generateBookingAccessToken(): string | null {
+  try {
+    if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+      return null;
+    }
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -17,9 +24,21 @@ export function generateBookingAccessToken(): string {
  */
 export async function hashBookingAccessToken(rawToken: string): Promise<string> {
   const normalized = rawToken.trim();
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    throw new Error('Secure hashing is unavailable in this browser context.');
+  }
   const data = new TextEncoder().encode(normalized);
   const digest = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function tryHashBookingAccessToken(rawToken: string | null): Promise<string | undefined> {
+  if (!rawToken) return undefined;
+  try {
+    return await hashBookingAccessToken(rawToken);
+  } catch {
+    return undefined;
+  }
 }
 
 export function isValidRawTokenFormat(rawToken: string): boolean {

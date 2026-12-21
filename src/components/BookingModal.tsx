@@ -372,6 +372,12 @@ export function BookingModal({
         syncedToMentorCalendar: Boolean(result.syncedToMentorCalendar),
       });
       setStep('confirmed');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to save booking right now. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
