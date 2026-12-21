@@ -1,0 +1,6 @@
+{
+  "name": "Seat Sprint — NEET Mentorship",
+  "description": "Personalized NEET mentorship platform offering 1:1 sessions, 7-day chat mentorship, live mock test analysis, and structured long-term plans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1483 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seat Sprint — NEET Mentorship</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="eae07a78d9b2695e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric': '#0EA5E9',
+        'soft-blue': '#EFF6FF',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'light-primary': '#0F2547',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D7E2FF',
+        'light-on-primary-container': '#031B3D',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E7F2FF',
+        'light-on-secondary-container': '#003351',
+        'light-tertiary': '#006C4A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#002114',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F8FD',
+        'light-surface-container': '#E7F2FF',
+        'light-surface-container-high': '#DCEAF9',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F2547',
+        'light-inverse-on-surface': '#F8FAFC',
+        'dark-primary': '#B3C7F1',
+        'dark-on-primary': '#031B3D',
+        'dark-primary-container': '#1C3053',
+        'dark-on-primary-container': '#D7E2FF',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#004B73',
+        'dark-on-secondary-container': '#CCE5FF',
+        'dark-tertiary': '#68DBA9',
+        'dark-on-tertiary': '#003825',
+        'dark-tertiary-container': '#005137',
+        'dark-on-tertiary-container': '#BEFFDC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0B1120',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-surface-container-lowest': '#080D1A',
+        'dark-surface-container-low': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#273549',
+        'dark-surface-container-highest': '#334155',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section': '72px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Albert Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Navbar -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Mark -->
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm shrink-0">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary leading-tight">Seat Sprint</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary tracking-wide">NEET Mentorship</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#top" class="font-label text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">Home</a>
+          <a href="#services" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Services</a>
+          <a href="#pricing-preview" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Pricing</a>
+          <a href="#why-seat-sprint" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">About</a>
+          <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">FAQ</a>
+        </nav>
+
+        <!-- Desktop Actions -->
+        <div class="hidden lg:flex items-center gap-gutter-md shrink-0">
+          <a href="#portal" class="font-label text-label-lg text-light-primary hover:text-light-secondary px-gutter-md py-gutter-sm rounded-md transition-colors duration-state-change">
+            Login / Student Portal
+          </a>
+          <a href="#services" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 active:scale-[0.98] transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Mentored</span>
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" hidden class="lg:hidden border-t border-light-outline-variant bg-light-surface px-gutter-md py-gutter-lg">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-md">
+          <a href="#top" class="font-label text-label-lg text-light-primary py-gutter-xs">Home</a>
+          <a href="#services" class="font-label text-label-lg text-light-on-surface-variant py-gutter-xs">Services</a>
+          <a href="#pricing-preview" class="font-label text-label-lg text-light-on-surface-variant py-gutter-xs">Pricing</a>
+          <a href="#why-seat-sprint" class="font-label text-label-lg text-light-on-surface-variant py-gutter-xs">About</a>
+          <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant py-gutter-xs">FAQ</a>
+          <a href="#portal" class="font-label text-label-lg text-light-primary py-gutter-xs">Login / Student Portal</a>
+          <a href="#services" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+            Get Mentored
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- 2. Hero Section -->
+      <section class="bg-light-surface pt-section-sm pb-section lg:pt-section lg:pb-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+            <!-- Hero Copy -->
+            <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+              <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-secondary-container border border-light-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Flexible 1:1 &amp; Ongoing NEET Mentorship</span>
+              </div>
+
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-primary text-balance">
+                Your NEET Journey. Your Strategy. Your Mentor.
+              </h1>
+
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                Personalized guidance, expert strategy, and structured accountability to help you prepare for NEET with clarity and confidence.
+              </p>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md pt-gutter-xs">
+                <a href="#services" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 active:scale-[0.98] transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg">Explore Mentorship Plans</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </a>
+
+                <a href="#booking-cta" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 active:scale-[0.98] transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">calendar_today</span>
+                  <span data-design-text-token="label-lg">Book a 1:1 Session</span>
+                </a>
+              </div>
+
+              <!-- Subtle Value Reassurance Row -->
+              <div class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm pt-gutter-sm text-light-on-surface-variant">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">No mandatory monthly lock-in</span>
+                </div>
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Tailored to your syllabus stage</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Visual: Student Strategy & Mentorship Dashboard Preview -->
+            <div class="lg:col-span-6">
+              <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md sm:p-gutter-lg shadow-[0_8px_24px_-4px_rgba(15,37,71,0.08)]">
+                <!-- Window Header -->
+                <div class="flex items-center justify-between pb-gutter-md mb-gutter-md border-b border-light-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">dashboard</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">Student Strategy Workspace</span>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm">Plan Active</span>
+                  </span>
+                </div>
+
+                <!-- Inner Dashboard Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <!-- Next 1:1 Mentor Session -->
+                  <div class="sm:col-span-2 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-md">
+                      <div class="w-11 h-11 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined" aria-hidden="true">video_call</span>
+                      </div>
+                      <div>
+                        <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Upcoming 1:1 Review</p>
+                        <p data-design-text-token="title-md" class="font-body text-title-md text-light-primary">Mock Test #14 Error Audit &amp; Physics Sprint</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-gutter-sm shrink-0">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">Thu, 6:30 PM</span>
+                    </div>
+                  </div>
+
+                  <!-- Weekly Study Plan Card -->
+                  <div class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">Weekly Targets</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container tabular-nums">4 / 5 done</span>
+                    </div>
+                    <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                      <li class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_box</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Electrostatics PYQs (45 Qs)</span>
+                      </li>
+                      <li class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_box</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">NCERT Human Physiology Rev.</span>
+                      </li>
+                      <li class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">check_box_outline_blank</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">GOC Reaction Mechanism Drill</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <!-- Test Diagnostic Card -->
+                  <div class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">Accuracy Focus</span>
+                      <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">insights</span>
+                    </div>
+                    <div class="flex flex-col gap-gutter-sm">
+                      <div>
+                        <div class="flex justify-between mb-gutter-xs">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Biology (NCERT)</span>
+                          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-light-primary tabular-nums">92%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-light-surface-container">
+                          <div class="h-2 rounded-full bg-success w-11/12"></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between mb-gutter-xs">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Physics Numericals</span>
+                          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-light-primary tabular-nums">74%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-light-surface-container">
+                          <div class="h-2 rounded-full bg-light-secondary w-3/4"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Trust and Value Section -->
+      <section class="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="max-w-2xl mb-section-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
+              Built around what actually moves your NEET score
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Skip generic mass-batch advice. Get structured academic direction tailored to your strengths, backlogs, and exam timeline.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-6 gap-gutter-lg items-stretch">
+            <!-- Core Benefit 1 (Wide) -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">route</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Personalized Study Strategy</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Subject-wise prioritization</p>
+                </div>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Every aspirant has different backlogs and strong chapters. Your plan is built around your actual syllabus status, not a rigid one-size-fits-all calendar.
+              </p>
+            </article>
+
+            <!-- Core Benefit 2 (Wide) -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">school</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Expert Academic Guidance</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Clarity on resources &amp; approach</p>
+                </div>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Stop second-guessing which books, question banks, or revision cycles to follow. Get clear, practical academic direction from mentors who know the NEET pattern.
+              </p>
+            </article>
+
+            <!-- Core Benefit 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-2 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Study Plan &amp; Accountability</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Consistent weekly execution</p>
+                </div>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Break long-term syllabus goals into realistic daily and weekly targets with regular check-ins to keep momentum steady.
+              </p>
+            </article>
+
+            <!-- Core Benefit 4 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-2 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Test Performance Analysis</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Error &amp; timing diagnostics</p>
+                </div>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Diagnose whether lost marks come from conceptual gaps, silly mistakes, or poor paper-attempting order.
+              </p>
+            </article>
+
+            <!-- Core Benefit 5 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-2 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">One-to-One Mentor Access</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Direct personal support</p>
+                </div>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Connect directly for 1:1 sessions or ongoing chat mentorship without committing to expensive full-time coaching.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Choose Your Mentorship (Services & Pricing) -->
+      <section id="services" class="bg-light-surface py-section lg:py-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section-sm">
+            <div class="max-w-2xl">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
+                Choose Your Mentorship
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Every student needs a different kind of guidance. Choose the mentorship that fits your preparation, goals, and budget.
+              </p>
+            </div>
+            <a href="#compare-plans" class="font-label text-label-lg text-light-secondary hover:text-light-primary inline-flex items-center gap-gutter-xs shrink-0">
+              <span>Compare all 4 options</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+
+          <!-- 4 Exact Service Cards -->
+          <div id="pricing-preview" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch mb-section-sm">
+
+            <!-- 1. One-Time Chat Mentorship — 7 Days -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-secondary-container font-label text-label-sm">
+                    One-time payment
+                  </span>
+                  <span class="material-symbols-outlined text-light-secondary" aria-hidden="true">chat</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary mb-gutter-xs">One-Time Chat Mentorship — 7 Days</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    A short-term mentorship option for students who need personalized guidance without committing to a monthly plan.
+                  </p>
+                </div>
+                <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary mb-gutter-xs">Best for</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Quick guidance, doubt discussion, study planning, or overcoming a specific preparation problem.</p>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Valid for 7 days from activation</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Direct 1:1 chat with your mentor for NEET guidance</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Daily chat availability during defined hours</span>
+                  </li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">One-time payment</p>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-primary tabular-nums">₹XXX <span class="text-body-sm text-light-on-surface-variant font-body">/ 7 days</span></span>
+                </div>
+                <a href="#booking" data-select-service="chat-7d" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  Start 7-Day Chat Mentorship
+                </a>
+              </footer>
+            </article>
+
+            <!-- 2. One-to-One Mentorship Session -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-secondary-container font-label text-label-sm">
+                    Per session
+                  </span>
+                  <span class="material-symbols-outlined text-light-secondary" aria-hidden="true">video_call</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary mb-gutter-xs">One-to-One Mentorship Session</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    A personal live session for students who want direct expert guidance on strategy, time management, or preparation hurdles.
+                  </p>
+                </div>
+
+                <!-- Duration Selector -->
+                <div class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary mb-gutter-xs">Choose session duration</p>
+                  <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="One-to-One Session Duration">
+                    <button type="button" data-duration-btn="30" class="duration-btn px-gutter-md py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">
+                      30 Mins — ₹XXX
+                    </button>
+                    <button type="button" data-duration-btn="60" class="duration-btn px-gutter-md py-gutter-sm rounded-sm bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+                      60 Mins — ₹XXX
+                    </button>
+                  </div>
+                </div>
+
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Live one-to-one interaction with the mentor</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Personalized NEET strategy &amp; study guidance</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Focused discussion of individual problems &amp; time management</span>
+                  </li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">One-time per session</p>
+                  <span id="one-to-one-price" data-design-text-token="title-lg" class="font-mono text-title-lg text-light-primary tabular-nums">₹XXX <span class="text-body-sm text-light-on-surface-variant font-body">/ 30 mins</span></span>
+                </div>
+                <a href="#booking" data-select-service="one-to-one" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+                  Book a One-to-One Session
+                </a>
+              </footer>
+            </article>
+
+            <!-- 3. NEET Test Analysis — Live Session (Distinct Diagnostic Accent) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-low border-2 border-light-secondary shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
+                    Per session • Performance Audit
+                  </span>
+                  <span class="material-symbols-outlined text-light-secondary" aria-hidden="true">analytics</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary mb-gutter-xs">NEET Test Analysis — Live Session</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    A dedicated live mentorship session focused on diagnosing your NEET mock test performance and turning lost marks into gains.
+                  </p>
+                </div>
+                <div class="p-gutter-md rounded-md bg-light-surface border border-light-outline-variant flex items-center gap-gutter-md">
+                  <div class="w-9 h-9 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                    Share your test scorecard beforehand and leave with a concrete improvement plan for your next mock test.
+                  </p>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Detailed analysis of mistakes, weak areas, and lost marks</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Identify conceptual gaps, silly mistakes &amp; time-management leaks</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Live online call + actionable next-test improvement plan</span>
+                  </li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">One-time per session</p>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-primary tabular-nums">₹XXX <span class="text-body-sm text-light-on-surface-variant font-body">/ session</span></span>
+                </div>
+                <a href="#booking" data-select-service="test-analysis" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+                  Book Test Analysis
+                </a>
+              </footer>
+            </article>
+
+            <!-- 4. Long-Term NEET Mentorship Plans (Prominent Deep Navy Flagship Card) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-primary text-light-on-primary shadow-[0_8px_24px_-4px_rgba(15,37,71,0.20)] ring-2 ring-electric h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
+                    Comprehensive Mentorship
+                  </span>
+                  <span class="material-symbols-outlined text-electric" aria-hidden="true">workspace_premium</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary mb-gutter-xs">Long-Term NEET Mentorship Plans</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-primary-container">
+                    For students who want consistent mentorship, structured planning, and accountability throughout their preparation.
+                  </p>
+                </div>
+
+                <!-- 3 Selectable Payment Options -->
+                <div class="p-gutter-sm rounded-md bg-light-on-primary-container border border-light-secondary">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary-container mb-gutter-xs">Select payment plan</p>
+                  <div class="grid grid-cols-3 gap-gutter-xs" role="group" aria-label="Long-Term Mentorship Payment Options">
+                    <button type="button" data-lt-plan="monthly" class="lt-plan-btn px-gutter-sm py-gutter-sm rounded-sm bg-light-surface text-light-primary font-label text-label-sm transition-colors duration-state-change">
+                      Monthly
+                    </button>
+                    <button type="button" data-lt-plan="yearly" class="lt-plan-btn px-gutter-sm py-gutter-sm rounded-sm bg-light-primary text-light-on-primary border border-light-secondary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+                      Yearly
+                    </button>
+                    <button type="button" data-lt-plan="neet2027" class="lt-plan-btn px-gutter-sm py-gutter-sm rounded-sm bg-light-primary text-light-on-primary border border-light-secondary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+                      NEET 2027
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Dynamic Plan Details -->
+                <div id="lt-plan-details" class="flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span id="lt-plan-title" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary">Monthly Mentorship</span>
+                    <span id="lt-plan-validity" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">Monthly</span>
+                  </div>
+                  <ul id="lt-plan-features" class="flex flex-col gap-gutter-sm">
+                    <li class="flex items-start gap-gutter-sm">
+                      <span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">Personalized NEET preparation guidance</span>
+                    </li>
+                    <li class="flex items-start gap-gutter-sm">
+                      <span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">Study planning and regular progress tracking</span>
+                    </li>
+                    <li class="flex items-start gap-gutter-sm">
+                      <span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">Accountability, performance review &amp; ongoing mentor support</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <p id="lt-plan-billing" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary-container">Monthly billing</p>
+                  <span id="lt-plan-price" data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-primary tabular-nums">₹XXX<span class="text-body-sm text-light-primary-container font-body">/month</span></span>
+                </div>
+                <a href="#booking" data-select-service="long-term" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+                  Explore Long-Term Mentorship
+                </a>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Comparison Section -->
+          <div id="compare-plans" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg lg:p-gutter-xl">
+            <div class="mb-gutter-lg">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary mb-gutter-xs">
+                Compare all four mentorship options
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                See how each service differs by format, payment type, and preparation focus.
+              </p>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="border-b border-light-outline-variant">
+                    <th class="py-gutter-md pr-gutter-md font-label text-label-sm text-light-on-surface-variant">Mentorship Option</th>
+                    <th class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface-variant">Format</th>
+                    <th class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface-variant">Payment Type</th>
+                    <th class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface-variant">Primary Focus</th>
+                    <th class="py-gutter-md pl-gutter-md font-label text-label-sm text-light-on-surface-variant text-right">Placeholder Price</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-title text-title-md text-light-primary">One-Time Chat Mentorship — 7 Days</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Daily text chat (defined hours)</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">One-time payment</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface-variant">Quick doubts &amp; short-term clarity</td>
+                    <td class="py-gutter-md pl-gutter-md font-mono text-mono-md text-light-primary text-right tabular-nums">₹XXX</td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-title text-title-md text-light-primary">One-to-One Mentorship Session</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Live 1:1 call (30 or 60 mins)</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Per session</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface-variant">Strategy, planning &amp; time management</td>
+                    <td class="py-gutter-md pl-gutter-md font-mono text-mono-md text-light-primary text-right tabular-nums">₹XXX</td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-title text-title-md text-light-primary">NEET Test Analysis — Live Session</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Live 1:1 diagnostic call</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Per session</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface-variant">Mock test mistakes &amp; score improvement</td>
+                    <td class="py-gutter-md pl-gutter-md font-mono text-mono-md text-light-primary text-right tabular-nums">₹XXX</td>
+                  </tr>
+                  <tr class="bg-light-surface">
+                    <td class="py-gutter-md pr-gutter-md font-title text-title-md text-light-primary">Long-Term NEET Mentorship Plans</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Ongoing 1:1 + progress tracking</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface">Monthly / Yearly / Valid until NEET 2027</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-light-on-surface-variant">Complete accountability &amp; test tracking</td>
+                    <td class="py-gutter-md pl-gutter-md font-mono text-mono-md text-light-primary text-right tabular-nums">₹XXX/mo – ₹XX,XXX</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 5. How It Works Section -->
+      <section class="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="max-w-2xl mb-section-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
+              How Seat Sprint works
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Start getting structured guidance in three straightforward steps.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg relative">
+            <!-- Step 1 -->
+            <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary">Step 1</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Choose Your Mentorship Service</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Pick a one-time 1:1 consultation, a fixed-duration chat plan, or structured long-term mentorship based on your current need.
+              </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-md bg-light-secondary text-light-on-secondary flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">handshake</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary">Step 2</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Connect With Your Mentor</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Share your current syllabus progress, recent mock scores, and key challenges so your mentor arrives prepared.
+              </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-md bg-success-container text-on-success-container flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary">Step 3</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Get Your Personalized Strategy and Start Improving</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Leave with a clear, realistic study roadmap and ongoing accountability designed to turn effort into measurable progress.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Why Seat Sprint Section -->
+      <section id="why-seat-sprint" class="bg-light-surface py-section lg:py-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary text-balance">
+                Why Seat Sprint instead of generic advice?
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Generic YouTube timetables ignore where you actually stand today. Seat Sprint focuses on practical, individualized execution.
+              </p>
+              <ul class="flex flex-col gap-gutter-md pt-gutter-sm">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Guidance based on your current preparation stage</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Personalized planning instead of generic timetables</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Accountability and consistency through regular reviews</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Strategic preparation focused on high-yield improvement</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Comparison Card -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-outline" aria-hidden="true">close</span>
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface-variant">Generic Coaching Advice</h3>
+                </div>
+                <ul class="flex flex-col gap-gutter-md">
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant">Same 14-hour timetable handed to every student</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant">No diagnosis of why mock test marks stagnate</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant">Requires expensive full-year batch lock-ins</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Surface-level motivation without follow-through</li>
+                </ul>
+              </div>
+
+              <div class="p-gutter-lg rounded-lg bg-light-surface border-2 border-light-primary shadow-[0_8px_24px_-4px_rgba(15,37,71,0.08)] flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success" aria-hidden="true">verified</span>
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-primary">Seat Sprint Mentorship</h3>
+                </div>
+                <ul class="flex flex-col gap-gutter-md">
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface pb-gutter-sm border-b border-light-outline-variant">Custom plan built around your backlogs &amp; school hours</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface pb-gutter-sm border-b border-light-outline-variant">Line-by-line test paper error &amp; accuracy review</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface pb-gutter-sm border-b border-light-outline-variant">Flexible 1:1 sessions, chat plans, or ongoing support</li>
+                  <li data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Structured accountability built to improve performance</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Booking & Enrollment Section -->
+      <section id="booking" class="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="max-w-2xl mb-section-sm">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-secondary mb-gutter-sm">
+              Simple Booking Flow
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
+              Reserve your mentorship
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Select your mentorship option, pick a convenient slot or start date, and share a brief note on your preparation goals.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <!-- Booking Form -->
+            <form id="mentorship-booking-form" class="lg:col-span-8 p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-surface border border-light-outline-variant shadow-[0_8px_24px_-4px_rgba(15,37,71,0.06)] flex flex-col gap-gutter-lg">
+              <!-- Service Selection -->
+              <div class="flex flex-col gap-gutter-sm">
+                <label for="booking-service" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">
+                  1. Choose Mentorship Service
+                </label>
+                <select id="booking-service" name="service" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric">
+                  <option value="chat-7d">One-Time Chat Mentorship — 7 Days (One-time payment • ₹XXX)</option>
+                  <option value="one-to-one">One-to-One Mentorship Session (Per session • ₹XXX)</option>
+                  <option value="test-analysis">NEET Test Analysis — Live Session (Per session • ₹XXX)</option>
+                  <option value="long-term">Long-Term NEET Mentorship Plans (Monthly / Yearly / NEET 2027)</option>
+                </select>
+              </div>
+
+              <!-- Conditional Sub-Option: 1:1 Duration -->
+              <div id="booking-duration-wrap" class="hidden flex-col gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">
+                  Session Duration
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  <label class="flex items-center justify-between p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-gutter-sm">
+                      <input type="radio" name="booking-duration" value="30" checked class="accent-light-primary">
+                      <span class="font-label text-label-lg text-light-primary">30-Minute Session</span>
+                    </span>
+                    <span class="font-mono text-mono-md text-light-primary">₹XXX</span>
+                  </label>
+                  <label class="flex items-center justify-between p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-gutter-sm">
+                      <input type="radio" name="booking-duration" value="60" class="accent-light-primary">
+                      <span class="font-label text-label-lg text-light-primary">60-Minute Session</span>
+                    </span>
+                    <span class="font-mono text-mono-md text-light-primary">₹XXX</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Conditional Sub-Option: Long-Term Plan -->
+              <div id="booking-lt-wrap" class="hidden flex-col gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">
+                  Long-Term Payment Option
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                  <label class="flex flex-col gap-gutter-xs p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-gutter-sm">
+                      <input type="radio" name="booking-lt-plan" value="monthly" checked class="accent-light-primary">
+                      <span class="font-label text-label-lg text-light-primary">Monthly</span>
+                    </span>
+                    <span class="font-mono text-mono-md text-light-secondary">₹XXX/month</span>
+                  </label>
+                  <label class="flex flex-col gap-gutter-xs p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-gutter-sm">
+                      <input type="radio" name="booking-lt-plan" value="yearly" class="accent-light-primary">
+                      <span class="font-label text-label-lg text-light-primary">Yearly</span>
+                    </span>
+                    <span class="font-mono text-mono-md text-light-secondary">₹XX,XXX/year</span>
+                  </label>
+                  <label class="flex flex-col gap-gutter-xs p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-gutter-sm">
+                      <input type="radio" name="booking-lt-plan" value="neet2027" class="accent-light-primary">
+                      <span class="font-label text-label-lg text-light-primary">NEET 2027</span>
+                    </span>
+                    <span class="font-mono text-mono-md text-light-secondary">₹XX,XXX</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Student Details & Schedule -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="student-name" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Full Name</label>
+                  <input id="student-name" type="text" required placeholder="e.g., Aarav Sharma" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="student-contact" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Email or WhatsApp Number</label>
+                  <input id="student-contact" type="text" required placeholder="you@example.com / +91 98XXX XXXXX" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="student-stage" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Preparation Stage</label>
+                  <select id="student-stage" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric">
+                    <option>Class 11 Aspirant</option>
+                    <option>Class 12 Aspirant</option>
+                    <option>Dropper / Repeater</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="preferred-slot" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Preferred Time Slot</label>
+                  <select id="preferred-slot" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric">
+                    <option>Morning (10:00 AM – 1:00 PM)</option>
+                    <option>Afternoon (2:00 PM – 5:00 PM)</option>
+                    <option>Evening (6:00 PM – 9:00 PM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="student-goal" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">What do you need help with most? (Optional)</label>
+                <textarea id="student-goal" rows="3" placeholder="Share your current mock score range, backlog subjects, or test analysis goals..." class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-primary focus:outline-none focus:ring-2 focus:ring-electric"></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                  No hidden fees. Payment link and slot confirmation are sent after selection.
+                </p>
+                <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change shrink-0">
+                  <span>Continue to Confirm</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+
+              <div id="booking-confirmation" class="hidden p-gutter-md rounded-md bg-success-container text-on-success-container border border-success flex items-start gap-gutter-sm" role="status">
+                <span class="material-symbols-outlined shrink-0" aria-hidden="true">check_circle</span>
+                <div>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg">Request prepared for <span id="confirm-service-name">your mentorship</span></p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm">This UI preview confirms your selected plan and schedule details. Connect your payment and calendar backend in Google AI Studio to complete live bookings.</p>
+                </div>
+              </div>
+            </form>
+
+            <!-- Live Booking Summary Card -->
+            <aside class="lg:col-span-4 p-gutter-lg rounded-xl bg-light-primary text-light-on-primary shadow-[0_8px_24px_-4px_rgba(15,37,71,0.18)] flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-light-secondary pb-gutter-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary-container uppercase tracking-wider">Selected Summary</span>
+                <span class="material-symbols-outlined text-electric" aria-hidden="true">verified_user</span>
+              </div>
+              <div>
+                <h3 id="summary-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary mb-gutter-xs">One-Time Chat Mentorship — 7 Days</h3>
+                <p id="summary-payment-type" data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary-container">One-time payment • Valid for 7 days</p>
+              </div>
+              <div class="p-gutter-md rounded-md bg-light-on-primary-container border border-light-secondary flex items-baseline justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary-container">Placeholder Fee</span>
+                <span id="summary-price" data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-primary tabular-nums">₹XXX</span>
+              </div>
+              <ul id="summary-highlights" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">Direct mentor chat during daily defined hours</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">Personalized guidance without monthly commitment</span>
+                </li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FAQ Section -->
+      <section id="faq" class="bg-light-surface py-section lg:py-section-lg">
+        <div class="max-w-4xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="text-center mb-section-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm">
+              Frequently asked questions
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">
+              Clear answers about how Seat Sprint mentorship sessions and plans work.
+            </p>
+          </div>
+
+          <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="flex flex-col gap-gutter-md">
+            <details name="faq-group" open class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">What is Seat Sprint NEET Mentorship?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Seat Sprint is a dedicated NEET mentorship platform offering personalized academic strategy, study planning, doubt-solving guidance, and 1:1 mentor accountability—without requiring a traditional coaching batch commitment.
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">Which mentorship plan should I choose?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  If you need quick doubt discussion or short-term clarity, start with One-Time Chat Mentorship — 7 Days. For live strategy or time-management help, book a One-to-One Mentorship Session (30 or 60 mins). If you want a deep dive into mock test mistakes, choose NEET Test Analysis — Live Session. For ongoing accountability, pick one of our Long-Term NEET Mentorship Plans (Monthly, Yearly, or Complete NEET 2027).
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">Can I book a single consultation?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Yes. You can book a standalone 30-minute or 60-minute One-to-One Mentorship Session, or a single NEET Test Analysis — Live Session, with a one-time per-session payment and no recurring monthly fee.
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">How does chat mentorship work?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  With One-Time Chat Mentorship — 7 Days, you make a single one-time payment and get direct chat access to your mentor for 7 days from activation during defined daily hours for quick guidance, doubt discussion, and study planning.
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">Is this suitable for beginners?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Yes. Whether you are starting Class 11, balancing Class 12 boards with NEET, or taking a focused drop year, your mentor adapts the plan to your current foundation.
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">Can I get help with my study plan?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Absolutely. Building a realistic, chapter-level study plan around your coaching classes, school hours, and weak topics is a core part of every Seat Sprint service.
+                </p>
+              </div>
+            </details>
+
+            <details name="faq-group" class="group rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg open:bg-light-surface-container-low transition-colors duration-state-change">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary">How do I book a session?</span>
+                <span class="material-symbols-outlined text-light-secondary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-gutter-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Select any mentorship plan or click “Book a 1:1 Session”, pick your preferred duration, date, and time slot, and share a brief note about your preparation goals.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Final CTA Section -->
+      <section id="booking-cta" class="pb-section lg:pb-section-lg px-gutter-md lg:px-gutter-xl">
+        <div class="max-w-7xl mx-auto rounded-xl bg-light-primary text-light-on-primary p-gutter-xl lg:p-section flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl shadow-[0_8px_24px_-4px_rgba(15,37,71,0.18)]">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-primary text-balance">
+              Stop Preparing Without a Plan.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-primary-container text-pretty">
+              Get the clarity, strategy, and guidance you need for your NEET journey.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md shrink-0">
+            <a href="#services" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-surface text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Explore Mentorship Plans</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 10. Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-light-outline-variant">
+          <div class="md:col-span-5 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary leading-tight">Seat Sprint</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">NEET Mentorship</span>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-sm">
+              Personalized academic strategy, 1:1 mentor consultations, and structured accountability for NEET aspirants.
+            </p>
+            <div class="flex items-center gap-gutter-md pt-gutter-xs">
+              <a href="#social-youtube" aria-label="Seat Sprint on YouTube" class="w-9 h-9 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>
+              </a>
+              <a href="#social-instagram" aria-label="Seat Sprint on Instagram" class="w-9 h-9 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              </a>
+              <a href="#social-linkedin" aria-label="Seat Sprint on LinkedIn" class="w-9 h-9 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary mb-gutter-xs">Platform</h3>
+            <a href="#why-seat-sprint" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">About</a>
+            <a href="#services" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Services</a>
+            <a href="#faq" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">FAQ</a>
+            <a href="#contact" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Contact</a>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary mb-gutter-xs">Legal</h3>
+            <a href="#privacy" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Privacy Policy</a>
+            <a href="#terms" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Terms &amp; Conditions</a>
+            <a href="#refund" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Refund Policy</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            © 2026 Seat Sprint NEET Mentorship. All rights reserved.
+          </p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Designed for clarity, strategy, and accountability.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Mobile menu toggle
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      if (toggle && menu) {
+        toggle.addEventListener('click', function () {
+          const isHidden = menu.hasAttribute('hidden');
+          if (isHidden) {
+            menu.removeAttribute('hidden');
+            toggle.setAttribute('aria-expanded', 'true');
+          } else {
+            menu.setAttribute('hidden', '');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // State
+      let selectedDuration = '30';
+      let selectedLtPlan = 'monthly';
+
+      const ltPlans = {
+        monthly: {
+          title: 'Monthly Mentorship',
+          validity: 'Monthly',
+          billing: 'Monthly billing',
+          priceHtml: '₹XXX<span class="text-body-sm text-light-primary-container font-body">/month</span>',
+          summaryPrice: '₹XXX/month',
+          summaryPayment: 'Monthly payment • Cancel anytime',
+          features: [
+            'Personalized NEET preparation guidance',
+            'Study planning and regular progress tracking',
+            'Accountability, performance review & ongoing mentor support'
+          ]
+        },
+        yearly: {
+          title: 'Yearly Mentorship',
+          validity: '12 Months',
+          billing: 'One-time yearly payment',
+          priceHtml: '₹XX,XXX<span class="text-body-sm text-light-primary-container font-body">/year</span>',
+          summaryPrice: '₹XX,XXX/year',
+          summaryPayment: 'One-time yearly payment • 12 months',
+          features: [
+            'Long-term structured preparation guidance',
+            'Personalized planning and progress monitoring',
+            'Regular accountability, test tracking & strategy improvement'
+          ]
+        },
+        neet2027: {
+          title: 'Complete NEET 2027 Mentorship',
+          validity: 'Valid until NEET 2027',
+          billing: 'One-time payment • Valid until NEET 2027',
+          priceHtml: '₹XX,XXX<span class="text-body-sm text-light-primary-container font-body"> • until NEET 2027</span>',
+          summaryPrice: '₹XX,XXX',
+          summaryPayment: 'One-time payment • Valid until NEET 2027',
+          features: [
+            'Consistent guidance throughout your complete NEET 2027 journey',
+            'Long-term planning, accountability & regular test analysis',
+            'Continuous strategic guidance until exam day'
+          ]
+        }
+      };
+
+      const serviceData = {
+        'chat-7d': {
+          title: 'One-Time Chat Mentorship — 7 Days',
+          payment: 'One-time payment • Valid for 7 days',
+          price: '₹XXX',
+          highlights: [
+            'Direct mentor chat during daily defined hours',
+            'Personalized guidance without monthly commitment'
+          ]
+        },
+        'one-to-one': {
+          title: 'One-to-One Mentorship Session',
+          payment: 'One-time per session • Live 1:1 call',
+          price: '₹XXX (30 mins)',
+          highlights: [
+            'Live 1:1 interaction with your mentor',
+            'Personalized NEET strategy & time management'
+          ]
+        },
+        'test-analysis': {
+          title: 'NEET Test Analysis — Live Session',
+          payment: 'One-time per session • Performance Audit',
+          price: '₹XXX / session',
+          highlights: [
+            'Detailed analysis of mistakes & lost marks',
+            'Actionable improvement plan for your next mock test'
+          ]
+        },
+        'long-term': {
+          title: 'Long-Term NEET Mentorship Plans',
+          payment: 'Monthly payment • Cancel anytime',
+          price: '₹XXX/month',
+          highlights: [
+            'Personalized NEET preparation & progress tracking',
+            'Regular accountability & test performance review'
+          ]
+        }
+      };
+
+      // 1:1 Duration buttons on card
+      const durationBtns = document.querySelectorAll('.duration-btn');
+      const oneToOnePrice = document.getElementById('one-to-one-price');
+      function setDuration(dur) {
+        selectedDuration = dur;
+        durationBtns.forEach(function (btn) {
+          const isActive = btn.getAttribute('data-duration-btn') === dur;
+          btn.className = isActive
+            ? 'duration-btn px-gutter-md py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change'
+            : 'duration-btn px-gutter-md py-gutter-sm rounded-sm bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change';
+        });
+        if (oneToOnePrice) {
+          oneToOnePrice.innerHTML = '₹XXX <span class="text-body-sm text-light-on-surface-variant font-body">/ ' + dur + ' mins</span>';
+        }
+        const radio = document.querySelector('input[name="booking-duration"][value="' + dur + '"]');
+        if (radio) radio.checked = true;
+        updateBookingSummary();
+      }
+      durationBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setDuration(btn.getAttribute('data-duration-btn'));
+        });
+      });
+
+      // Long-Term plan switcher on card
+      const ltPlanBtns = document.querySelectorAll('.lt-plan-btn');
+      const ltTitle = document.getElementById('lt-plan-title');
+      const ltValidity = document.getElementById('lt-plan-validity');
+      const ltFeatures = document.getElementById('lt-plan-features');
+      const ltBilling = document.getElementById('lt-plan-billing');
+      const ltPrice = document.getElementById('lt-plan-price');
+
+      function setLtPlan(planKey) {
+        selectedLtPlan = planKey;
+        const plan = ltPlans[planKey];
+        if (!plan) return;
+
+        ltPlanBtns.forEach(function (btn) {
+          const isActive = btn.getAttribute('data-lt-plan') === planKey;
+          btn.className = isActive
+            ? 'lt-plan-btn px-gutter-sm py-gutter-sm rounded-sm bg-light-surface text-light-primary font-label text-label-sm transition-colors duration-state-change'
+            : 'lt-plan-btn px-gutter-sm py-gutter-sm rounded-sm bg-light-primary text-light-on-primary border border-light-secondary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change';
+        });
+
+        if (ltTitle) ltTitle.textContent = plan.title;
+        if (ltValidity) ltValidity.textContent = plan.validity;
+        if (ltBilling) ltBilling.textContent = plan.billing;
+        if (ltPrice) ltPrice.innerHTML = plan.priceHtml;
+        if (ltFeatures) {
+          ltFeatures.innerHTML = plan.features.map(function (f) {
+            return '<li class="flex items-start gap-gutter-sm">' +
+              '<span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">' + f + '</span>' +
+              '</li>';
+          }).join('');
+        }
+
+        const radio = document.querySelector('input[name="booking-lt-plan"][value="' + planKey + '"]');
+        if (radio) radio.checked = true;
+        updateBookingSummary();
+      }
+      ltPlanBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLtPlan(btn.getAttribute('data-lt-plan'));
+        });
+      });
+
+      // Booking form & summary sync
+      const bookingSelect = document.getElementById('booking-service');
+      const durationWrap = document.getElementById('booking-duration-wrap');
+      const ltWrap = document.getElementById('booking-lt-wrap');
+      const summaryTitle = document.getElementById('summary-title');
+      const summaryPayment = document.getElementById('summary-payment-type');
+      const summaryPrice = document.getElementById('summary-price');
+      const summaryHighlights = document.getElementById('summary-highlights');
+
+      function updateBookingSummary() {
+        if (!bookingSelect) return;
+        const val = bookingSelect.value;
+
+        if (durationWrap) {
+          durationWrap.classList.toggle('hidden', val !== 'one-to-one');
+          durationWrap.classList.toggle('flex', val === 'one-to-one');
+        }
+        if (ltWrap) {
+          ltWrap.classList.toggle('hidden', val !== 'long-term');
+          ltWrap.classList.toggle('flex', val === 'long-term');
+        }
+
+        let title = serviceData[val].title;
+        let payment = serviceData[val].payment;
+        let price = serviceData[val].price;
+        let highlights = serviceData[val].highlights;
+
+        if (val === 'one-to-one') {
+          price = '₹XXX (' + selectedDuration + ' mins)';
+        } else if (val === 'long-term') {
+          const plan = ltPlans[selectedLtPlan];
+          title = plan.title;
+          payment = plan.summaryPayment;
+          price = plan.summaryPrice;
+          highlights = plan.features.slice(0, 2);
+        }
+
+        if (summaryTitle) summaryTitle.textContent = title;
+        if (summaryPayment) summaryPayment.textContent = payment;
+        if (summaryPrice) summaryPrice.textContent = price;
+        if (summaryHighlights) {
+          summaryHighlights.innerHTML = highlights.map(function (h) {
+            return '<li class="flex items-start gap-gutter-sm">' +
+              '<span class="material-symbols-outlined text-electric text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary">' + h + '</span>' +
+              '</li>';
+          }).join('');
+        }
+      }
+
+      if (bookingSelect) {
+        bookingSelect.addEventListener('change', updateBookingSummary);
+      }
+
+      document.querySelectorAll('input[name="booking-duration"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          setDuration(radio.value);
+        });
+      });
+
+      document.querySelectorAll('input[name="booking-lt-plan"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          setLtPlan(radio.value);
+        });
+      });
+
+      // Card CTA pre-selection
+      document.querySelectorAll('[data-select-service]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          const svc = link.getAttribute('data-select-service');
+          if (bookingSelect && svc) {
+            bookingSelect.value = svc;
+            updateBookingSummary();
+          }
+        });
+      });
+
+      // Booking form submit preview
+      const bookingForm = document.getElementById('mentorship-booking-form');
+      const bookingConfirm = document.getElementById('booking-confirmation');
+      const confirmServiceName = document.getElementById('confirm-service-name');
+      if (bookingForm && bookingConfirm) {
+        bookingForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (confirmServiceName && summaryTitle) {
+            confirmServiceName.textContent = summaryTitle.textContent;
+          }
+          bookingConfirm.classList.remove('hidden');
+        });
+      }
+
+      updateBookingSummary();
+    })();
+  </script>
+
+
+</body></html>
