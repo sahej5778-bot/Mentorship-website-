@@ -62,18 +62,18 @@ export function Navbar({ onOpenBookings, bookingCount }: NavbarProps) {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-gutter-md shrink-0">
-          {bookingCount > 0 && (
-            <button
-              type="button"
-              onClick={handleBookingsClick}
-              className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-secondary px-gutter-md py-gutter-sm rounded-md transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
-            >
-              <span>My Bookings</span>
+          <button
+            type="button"
+            onClick={handleBookingsClick}
+            className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-secondary px-gutter-md py-gutter-sm rounded-md transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+          >
+            <span>My Bookings</span>
+            {bookingCount > 0 && (
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-[11px] font-mono tabular-nums">
                 {bookingCount}
               </span>
-            </button>
-          )}
+            )}
+          </button>
           <a
             href="#services"
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 active:scale-[0.98] transition-colors duration-state-change ease-state-change whitespace-nowrap shrink-0"
@@ -112,18 +112,18 @@ export function Navbar({ onOpenBookings, bookingCount }: NavbarProps) {
                 {link.label}
               </a>
             ))}
-            {bookingCount > 0 && (
-              <button
-                type="button"
-                onClick={handleBookingsClick}
-                className="flex items-center justify-between text-left font-label text-label-lg text-light-primary py-gutter-xs cursor-pointer"
-              >
-                <span>My Bookings</span>
+            <button
+              type="button"
+              onClick={handleBookingsClick}
+              className="flex items-center justify-between text-left font-label text-label-lg text-light-primary py-gutter-xs cursor-pointer"
+            >
+              <span>My Bookings</span>
+              {bookingCount > 0 && (
                 <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-[11px] font-mono tabular-nums">
                   {bookingCount}
                 </span>
-              </button>
-            )}
+              )}
+            </button>
             <a
               href="#services"
               onClick={handleLinkClick}

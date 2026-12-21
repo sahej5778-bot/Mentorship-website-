@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Calendar, LogOut, Plus, Settings, Trash2, X } from 'lucide-react';
-import { formatInr } from '../data/pricingConfig';
 import {
   formatSlotDisplay,
   getEffectiveSlotStatus,
@@ -10,6 +9,7 @@ import { BackendSyncState } from '../lib/bookingRepository';
 import { GoogleCalendarEventItem } from '../lib/googleCalendarApi';
 import {
   BookingRecord,
+  BookingStatus,
   EnrollmentRecord,
   EnrollmentStatus,
   SlotOverridesMap,
@@ -17,6 +17,7 @@ import {
   SlotStatus,
   TimeSlotDefinition,
 } from '../types/seatSprint';
+import { BookingsAdminPanel } from './BookingsAdminPanel';
 import { EnrollmentAdminPanel } from './EnrollmentAdminPanel';
 import { GoogleCalendarPanel } from './GoogleCalendarPanel';
 
@@ -34,6 +35,24 @@ interface SlotAdminModalProps {
   onAddSlot: (period: SlotPeriod, timeRange: string) => void;
   onUpdateSlot: (slotId: string, period: SlotPeriod, timeRange: string) => void;
   onDeleteSlot: (slotId: string) => void;
+  onRefreshBookings: () => void;
+  onUpdateBookingStatus: (
+    bookingId: string,
+    status: BookingStatus,
+    reopenSlot?: boolean,
+    note?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onSaveBookingNotes: (
+    bookingId: string,
+    adminNotes: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onRescheduleBooking: (params: {
+    booking: BookingRecord;
+    newDate: string;
+    newDateLabel: string;
+    newSlot: TimeSlotDefinition;
+    note?: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   onDeleteBooking: (bookingId: string, reopenSlot: boolean) => void;
   calendarConnected: boolean;
   calendarConnecting: boolean;
@@ -83,6 +102,10 @@ export function SlotAdminModal({
   onAddSlot,
   onUpdateSlot,
   onDeleteSlot,
+  onRefreshBookings,
+  onUpdateBookingStatus,
+  onSaveBookingNotes,
+  onRescheduleBooking,
   onDeleteBooking,
   calendarConnected,
   calendarConnecting,
@@ -561,69 +584,18 @@ export function SlotAdminModal({
                 </div>
               )}
 
-              {/* Tab 3: Submitted Bookings */}
+              {/* Tab 3: Submitted Bookings Management */}
               {activeTab === 'bookings' && (
-                <div className="flex flex-col gap-gutter-md">
-                  {bookings.length === 0 ? (
-                    <div className="p-gutter-xl rounded-lg border border-dashed border-light-outline-variant text-center font-body text-body-sm text-light-on-surface-variant">
-                      No mentorship bookings have been submitted yet.
-                    </div>
-                  ) : (
-                    <ul className="flex flex-col gap-gutter-sm">
-                      {bookings.map((booking) => (
-                        <li
-                          key={booking.id}
-                          className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1.5"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-gutter-sm">
-                            <div>
-                              <p className="font-title text-title-md text-light-primary">
-                                {booking.serviceTitle}
-                              </p>
-                              <p className="font-body text-body-sm text-light-on-surface-variant">
-                                {booking.studentName} · {booking.stage} ·{' '}
-                                <span className="font-mono text-light-primary tabular-nums">
-                                  {booking.amountInr !== undefined
-                                    ? formatInr(booking.amountInr)
-                                    : booking.priceLabel}
-                                </span>
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => onDeleteBooking(booking.id, Boolean(booking.slotId))}
-                              className="inline-flex items-center gap-1 text-light-error font-label text-[12px] hover:underline cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{booking.slotId ? 'Cancel & Reopen Slot' : 'Remove'}</span>
-                            </button>
-                          </div>
-                          <p className="font-body text-body-sm text-light-on-surface">
-                            {booking.appointmentDateLabel
-                              ? `${booking.appointmentDateLabel} · ${booking.preferredSlot}`
-                              : booking.preferredSlot}
-                          </p>
-                          {(booking.email || booking.whatsapp || booking.contact) && (
-                            <p className="font-body text-body-sm text-light-on-surface-variant">
-                              {[
-                                booking.email,
-                                booking.whatsapp,
-                                !booking.email && !booking.whatsapp ? booking.contact : '',
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                          )}
-                          {booking.testDetails && (
-                            <p className="font-body text-body-sm text-light-primary">
-                              Test: {booking.testDetails}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                <BookingsAdminPanel
+                  bookings={bookings}
+                  timeSlots={timeSlots}
+                  slotOverrides={slotOverrides}
+                  onRefresh={onRefreshBookings}
+                  onUpdateStatus={onUpdateBookingStatus}
+                  onSaveNotes={onSaveBookingNotes}
+                  onReschedule={onRescheduleBooking}
+                  onDeleteBooking={onDeleteBooking}
+                />
               )}
 
               {/* Tab 4: Enrollment Management */}

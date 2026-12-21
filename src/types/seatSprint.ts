@@ -87,6 +87,32 @@ export interface ServiceSummaryData {
   highlights: string[];
 }
 
+export type BookingStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Completed'
+  | 'Cancelled'
+  | 'Rescheduled';
+
+export const BOOKING_STATUSES: BookingStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Completed',
+  'Cancelled',
+  'Rescheduled',
+];
+
+export interface BookingHistoryEntry {
+  status: BookingStatus;
+  note: string;
+  changedAt: string;
+  changedBy: string;
+  previousDate?: string;
+  previousSlot?: string;
+  newDate?: string;
+  newSlot?: string;
+}
+
 export interface BookingRecord {
   id: string;
   serviceId: ServiceId;
@@ -107,11 +133,17 @@ export interface BookingRecord {
   appointmentDateLabel?: string;
   slotId?: string;
   preferredSlot: string;
+  sessionStartTime?: string;
+  sessionEndTime?: string;
+  sessionDurationMinutes?: number;
   testDetails?: string;
   helpTopics?: string[];
   goal: string;
+  adminNotes?: string;
+  statusHistory?: BookingHistoryEntry[];
   createdAt: string;
-  status: 'Confirmed Request';
+  updatedAt?: string;
+  status: BookingStatus;
 }
 
 export type EnrollmentStatus = 'New' | 'Contacted' | 'Onboarding' | 'Active' | 'Completed';

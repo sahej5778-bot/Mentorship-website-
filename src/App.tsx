@@ -15,20 +15,35 @@ import { TrustSection } from './components/TrustSection';
 import { WhySeatSprintSection } from './components/WhySeatSprintSection';
 import {
   buildSlotOverrideKey,
+  formatSlotDisplay,
   getEffectiveSlotStatus,
   INITIAL_TIME_SLOTS,
 } from './data/slotConfig';
 import {
+  adminRescheduleBookingInDb,
+  adminUpdateBookingInDb,
   BackendSyncState,
   cancelBookingInDb,
   deleteTimeSlotInDb,
   fetchAdminBookings,
   fetchPublicSchedule,
+  fetchStudentBookingsByTokens,
   insertTimeSlotInDb,
   submitBookingToSupabase,
   updateTimeSlotInDb,
   upsertSlotAvailabilityInDb,
+  verifyAndFetchStudentBooking,
 } from './lib/bookingRepository';
+import { deriveSessionTimes, normalizeBookingStatus } from './lib/bookingTime';
+import {
+  buildPrivateBookingLink,
+  generateBookingAccessToken,
+  hashBookingAccessToken,
+  parseBookingLinkParams,
+  readStoredBookingTokens,
+  removeStoredBookingToken,
+  saveStoredBookingToken,
+} from './lib/bookingTokens';
 import {
   createCalendarEventForBooking,
   deleteCalendarEventById,
@@ -50,6 +65,7 @@ import {
 import { supabase } from './lib/supabaseClient';
 import {
   BookingRecord,
+  BookingStatus,
   BookingTarget,
   DurationOption,
   EnrollmentRecord,
@@ -118,6 +134,9 @@ export default function App() {
   const [enrollmentsSetupRequired, setEnrollmentsSetupRequired] = useState(false);
   const [enrollmentsError, setEnrollmentsError] = useState<string | null>(null);
   const [bookingsOpen, setBookingsOpen] = useState(false);
+  const [focusedBookingId, setFocusedBookingId] = useState<string | null>(null);
+  const [studentBookingsRefreshing, setStudentBookingsRefreshing] = useState(false);
+  const [studentRefreshNotice, setStudentRefreshNotice] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [activeInfoDoc, setActiveInfoDoc] = useState<LegalDocKey | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -137,6 +156,75 @@ export default function App() {
       setAdminBookings(result.bookings);
     }
   }, []);
+
+  const refreshStudentBookings = useCallback(async () => {
+    if (!supabase) return;
+    const tokenMap = readStoredBookingTokens();
+    if (Object.keys(tokenMap).length === 0) return;
+
+    setStudentBookingsRefreshing(true);
+    setStudentRefreshNotice(null);
+    try {
+      const res = await fetchStudentBookingsByTokens(tokenMap);
+      if (res.setupRequired) {
+        setStudentRefreshNotice(
+          'Live booking status sync will activate once the database migration is run in Supabase.'
+        );
+        return;
+      }
+      if (!res.ok) {
+        setStudentRefreshNotice(res.error ?? 'Could not refresh booking status right now.');
+        return;
+      }
+      if (res.bookings.length > 0) {
+        setBookings((prev) => {
+          const remoteById = new Map(res.bookings.map((b) => [b.id, b]));
+          const merged = prev.map((local) => {
+            const remote = remoteById.get(local.id);
+            if (!remote) return local;
+            remoteById.delete(local.id);
+            return { ...local, ...remote };
+          });
+          return [...remoteById.values(), ...merged];
+        });
+      }
+    } finally {
+      setStudentBookingsRefreshing(false);
+    }
+  }, []);
+
+  const handleRetrieveBookingByToken = useCallback(
+    async (
+      bookingId: string,
+      rawToken: string
+    ): Promise<{ ok: boolean; booking?: BookingRecord; error?: string }> => {
+      const res = await verifyAndFetchStudentBooking(bookingId, rawToken);
+      if (!res.ok || !res.booking) {
+        return { ok: false, error: res.error };
+      }
+      const verifiedBooking = res.booking;
+      saveStoredBookingToken(verifiedBooking.id, rawToken.trim());
+      setBookings((prev) => {
+        const exists = prev.some((b) => b.id === verifiedBooking.id);
+        if (exists) {
+          return prev.map((b) => (b.id === verifiedBooking.id ? { ...b, ...verifiedBooking } : b));
+        }
+        return [verifiedBooking, ...prev];
+      });
+      setStudentRefreshNotice(null);
+      return { ok: true, booking: verifiedBooking };
+    },
+    []
+  );
+
+  const handleOpenMyBookings = useCallback(
+    (bookingId?: string) => {
+      setFocusedBookingId(bookingId ?? null);
+      setBookingsOpen(true);
+      void refreshStudentBookings();
+    },
+    [refreshStudentBookings]
+  );
 
   const refreshAdminEnrollments = useCallback(async () => {
     setEnrollmentsLoading(true);
@@ -180,10 +268,26 @@ export default function App() {
     }
   }, []);
 
-  // Load live schedule from Supabase on mount
+  // Load live schedule from Supabase on mount and handle private booking confirmation links
   useEffect(() => {
     void refreshSchedule();
-  }, [refreshSchedule]);
+    const linkParams = parseBookingLinkParams(window.location.search);
+    if (linkParams) {
+      // Remove token from address bar after reading so it isn't leaked via referrers/screenshots
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+      setBookingsOpen(true);
+      void handleRetrieveBookingByToken(linkParams.bookingId, linkParams.token).then((res) => {
+        if (res.ok && res.booking) {
+          setFocusedBookingId(res.booking.id);
+          setToastMessage('Verified booking details loaded');
+        } else {
+          setStudentRefreshNotice(
+            res.error ?? 'Could not verify the booking link you opened.'
+          );
+        }
+      });
+    }
+  }, [refreshSchedule, handleRetrieveBookingByToken]);
 
   // Listen to Firebase Auth state for Google Calendar (clears token on sign-out)
   useEffect(() => {
@@ -331,12 +435,16 @@ export default function App() {
     ok: boolean;
     error?: string;
     errorCode?: string;
+    bookingId?: string;
+    privateLink?: string;
     syncedToMentorCalendar?: boolean;
   }> => {
     // Live Supabase mode: always call the atomic RPC when Supabase is configured
     // so bookings never silently fall back to localStorage due to a stale state.
     if (supabase) {
-      const dbResult = await submitBookingToSupabase(record);
+      const rawToken = generateBookingAccessToken();
+      const tokenHash = await hashBookingAccessToken(rawToken);
+      const dbResult = await submitBookingToSupabase(record, tokenHash);
       if (!dbResult.ok) {
         if (dbResult.code === 'SLOT_UNAVAILABLE') {
           await refreshSchedule();
@@ -345,11 +453,26 @@ export default function App() {
       }
 
       setBackendState('connected');
+      let privateLink: string | undefined;
+      if (!dbResult.usedLegacyRpc) {
+        saveStoredBookingToken(dbResult.id, rawToken);
+        privateLink = buildPrivateBookingLink(dbResult.id, rawToken);
+      }
+
       const confirmedRecord: BookingRecord = {
         ...record,
         id: dbResult.id,
         createdAt: dbResult.createdAt,
+        updatedAt: dbResult.updatedAt ?? dbResult.createdAt,
         status: dbResult.status,
+        statusHistory: [
+          {
+            status: dbResult.status,
+            note: 'Booking request submitted by student',
+            changedAt: dbResult.createdAt,
+            changedBy: 'student',
+          },
+        ],
       };
       setBookings((prev) => [confirmedRecord, ...prev]);
       if (dateIso && slotId) {
@@ -381,7 +504,7 @@ export default function App() {
           ? `Saved booking & added to Google Calendar`
           : `Saved booking for ${record.serviceTitle} in Supabase`
       );
-      return { ok: true, syncedToMentorCalendar };
+      return { ok: true, bookingId: dbResult.id, privateLink, syncedToMentorCalendar };
     }
 
     // Local-only fallback when Supabase environment variables are not configured
@@ -402,20 +525,219 @@ export default function App() {
       setSlotOverrides((prev) => ({ ...prev, [overrideKey]: 'booked' }));
     }
 
+    const nowIso = new Date().toISOString();
     const newBooking: BookingRecord = {
       ...record,
       id: `booking-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      status: 'Confirmed Request',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      status: 'Pending',
+      statusHistory: [
+        {
+          status: 'Pending',
+          note: 'Booking request submitted locally',
+          changedAt: nowIso,
+          changedBy: 'student',
+        },
+      ],
     };
     setBookings((prev) => [newBooking, ...prev]);
     setToastMessage('Saved locally (Supabase environment variables are not configured)');
-    return { ok: true };
+    return { ok: true, bookingId: newBooking.id };
   };
 
   const handleDeleteLocalBooking = (id: string) => {
+    removeStoredBookingToken(id);
     setBookings((prev) => prev.filter((booking) => booking.id !== id));
-    setToastMessage('Removed from My Bookings');
+    setToastMessage('Removed from this browser');
+  };
+
+  const handleAdminUpdateBookingStatus = async (
+    bookingId: string,
+    status: BookingStatus,
+    reopenSlot = false,
+    note?: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (backendState === 'connected' && adminEmail) {
+      const res = await adminUpdateBookingInDb({ bookingId, status, reopenSlot, note });
+      if (!res.ok) {
+        setToastMessage(res.error ?? 'Could not update booking status');
+        return { ok: false, error: res.error };
+      }
+      if (res.booking) {
+        const updated = res.booking;
+        setAdminBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
+        setBookings((prev) => prev.map((b) => (b.id === bookingId ? { ...b, ...updated } : b)));
+      } else {
+        await refreshAdminBookings();
+      }
+      if (status === 'Cancelled' && reopenSlot) {
+        await refreshSchedule();
+      }
+      setToastMessage(`Booking marked as ${status}`);
+      return { ok: true };
+    }
+
+    // Local-only fallback
+    const nowIso = new Date().toISOString();
+    const applyUpdate = (b: BookingRecord): BookingRecord => {
+      if (b.id !== bookingId) return b;
+      const history = [
+        ...(b.statusHistory ?? []),
+        {
+          status,
+          note: note ?? `Status updated to ${status}`,
+          changedAt: nowIso,
+          changedBy: 'admin',
+        },
+      ];
+      return { ...b, status, updatedAt: nowIso, statusHistory: history };
+    };
+    if (status === 'Cancelled' && reopenSlot) {
+      const targetBooking = bookings.find((b) => b.id === bookingId);
+      if (targetBooking?.appointmentDate && targetBooking?.slotId) {
+        const key = buildSlotOverrideKey(targetBooking.appointmentDate, targetBooking.slotId);
+        setSlotOverrides((prev) => ({ ...prev, [key]: 'available' }));
+      }
+    }
+    setBookings((prev) => prev.map(applyUpdate));
+    setToastMessage(`Booking marked as ${status}`);
+    return { ok: true };
+  };
+
+  const handleAdminSaveBookingNotes = async (
+    bookingId: string,
+    adminNotes: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (backendState === 'connected' && adminEmail) {
+      const res = await adminUpdateBookingInDb({ bookingId, adminNotes });
+      if (!res.ok) {
+        setToastMessage(res.error ?? 'Could not save admin note');
+        return { ok: false, error: res.error };
+      }
+      if (res.booking) {
+        const updated = res.booking;
+        setAdminBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
+        setBookings((prev) => prev.map((b) => (b.id === bookingId ? { ...b, ...updated } : b)));
+      }
+      setToastMessage('Admin note saved & visible to student');
+      return { ok: true };
+    }
+
+    const nowIso = new Date().toISOString();
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.id === bookingId ? { ...b, adminNotes, updatedAt: nowIso } : b
+      )
+    );
+    setToastMessage('Admin note saved locally');
+    return { ok: true };
+  };
+
+  const handleAdminRescheduleBooking = async (params: {
+    booking: BookingRecord;
+    newDate: string;
+    newDateLabel: string;
+    newSlot: TimeSlotDefinition;
+    note?: string;
+  }): Promise<{ ok: boolean; error?: string }> => {
+    const newPreferredSlot = formatSlotDisplay(params.newSlot);
+    const derived = deriveSessionTimes({
+      serviceId: params.booking.serviceId,
+      serviceTitle: params.booking.serviceTitle,
+      planDetail: params.booking.planDetail,
+      appointmentDate: params.newDate,
+      preferredSlot: newPreferredSlot,
+    });
+
+    if (backendState === 'connected' && adminEmail) {
+      const res = await adminRescheduleBookingInDb({
+        bookingId: params.booking.id,
+        newDate: params.newDate,
+        newDateLabel: params.newDateLabel,
+        newSlotId: params.newSlot.id,
+        newPreferredSlot,
+        newStartTime: derived.sessionStartTime,
+        newEndTime: derived.sessionEndTime,
+        note: params.note,
+      });
+      if (!res.ok) {
+        setToastMessage(res.error ?? 'Could not reschedule booking');
+        if (res.code === 'SLOT_UNAVAILABLE') {
+          await refreshSchedule();
+        }
+        return { ok: false, error: res.error };
+      }
+      if (res.booking) {
+        const updated = res.booking;
+        setAdminBookings((prev) => prev.map((b) => (b.id === params.booking.id ? updated : b)));
+        setBookings((prev) =>
+          prev.map((b) => (b.id === params.booking.id ? { ...b, ...updated } : b))
+        );
+      } else {
+        await refreshAdminBookings();
+      }
+      await refreshSchedule();
+      setToastMessage(`Rescheduled to ${params.newDateLabel}`);
+      return { ok: true };
+    }
+
+    // Local-only fallback with double-booking check
+    const targetStatus = getEffectiveSlotStatus(params.newSlot, params.newDate, slotOverrides);
+    const isSame =
+      params.booking.appointmentDate === params.newDate &&
+      params.booking.slotId === params.newSlot.id &&
+      params.booking.status !== 'Cancelled';
+    if (!isSame && targetStatus !== 'available') {
+      return {
+        ok: false,
+        error: 'Selected time slot is already booked or unavailable.',
+      };
+    }
+
+    setSlotOverrides((prev) => {
+      const next = { ...prev };
+      if (params.booking.appointmentDate && params.booking.slotId) {
+        next[buildSlotOverrideKey(params.booking.appointmentDate, params.booking.slotId)] =
+          'available';
+      }
+      next[buildSlotOverrideKey(params.newDate, params.newSlot.id)] = 'booked';
+      return next;
+    });
+
+    const nowIso = new Date().toISOString();
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.id === params.booking.id
+          ? {
+              ...b,
+              appointmentDate: params.newDate,
+              appointmentDateLabel: params.newDateLabel,
+              slotId: params.newSlot.id,
+              preferredSlot: newPreferredSlot,
+              sessionStartTime: derived.sessionStartTime,
+              sessionEndTime: derived.sessionEndTime,
+              status: normalizeBookingStatus('Rescheduled'),
+              updatedAt: nowIso,
+              statusHistory: [
+                ...(b.statusHistory ?? []),
+                {
+                  status: 'Rescheduled',
+                  note: params.note ?? 'Session rescheduled by mentor',
+                  changedAt: nowIso,
+                  changedBy: 'admin',
+                  previousDate: b.appointmentDateLabel ?? b.appointmentDate,
+                  previousSlot: b.preferredSlot,
+                  newDate: params.newDateLabel,
+                  newSlot: newPreferredSlot,
+                },
+              ],
+            }
+          : b
+      )
+    );
+    setToastMessage(`Rescheduled to ${params.newDateLabel}`);
+    return { ok: true };
   };
 
   const handleAdminDeleteBooking = async (id: string, reopenSlot = false) => {
@@ -648,7 +970,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
-      <Navbar onOpenBookings={() => setBookingsOpen(true)} bookingCount={bookings.length} />
+      <Navbar onOpenBookings={() => handleOpenMyBookings()} bookingCount={bookings.length} />
 
       <main id="top" className="flex-1">
         <HeroSection onChooseService={handleOpenBooking} />
@@ -693,13 +1015,23 @@ export default function App() {
         slotOverrides={slotOverrides}
         onClose={() => setBookingTarget(null)}
         onConfirmBooking={handleConfirmBooking}
-        onOpenBookings={() => setBookingsOpen(true)}
+        onOpenBookings={(id) => handleOpenMyBookings(id)}
       />
 
       <BookingsModal
         isOpen={bookingsOpen}
-        onClose={() => setBookingsOpen(false)}
+        onClose={() => {
+          setBookingsOpen(false);
+          setFocusedBookingId(null);
+        }}
         bookings={bookings}
+        initialBookingId={focusedBookingId}
+        isRefreshing={studentBookingsRefreshing}
+        refreshNotice={studentRefreshNotice}
+        onRefresh={() => {
+          void refreshStudentBookings();
+        }}
+        onRetrieveBooking={handleRetrieveBookingByToken}
         onDeleteBooking={handleDeleteLocalBooking}
       />
 
@@ -725,6 +1057,15 @@ export default function App() {
         onDeleteSlot={(slotId) => {
           void handleDeleteSlot(slotId);
         }}
+        onRefreshBookings={() => {
+          if (adminEmail) {
+            void refreshAdminBookings();
+          }
+          void refreshSchedule();
+        }}
+        onUpdateBookingStatus={handleAdminUpdateBookingStatus}
+        onSaveBookingNotes={handleAdminSaveBookingNotes}
+        onRescheduleBooking={handleAdminRescheduleBooking}
         onDeleteBooking={(id, reopenSlot) => {
           void handleAdminDeleteBooking(id, reopenSlot);
         }}

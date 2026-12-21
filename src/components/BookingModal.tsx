@@ -4,15 +4,19 @@ import {
   ArrowRight,
   Calendar,
   CalendarPlus,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
+  Link2,
   MessageCircle,
   Send,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { TELEGRAM_INVITE_URL } from '../data/enrollmentConfig';
+import { deriveSessionTimes } from '../lib/bookingTime';
 import { buildStudentAddToCalendarUrl } from '../lib/googleCalendarApi';
 import { LONG_TERM_PLANS, SERVICE_SUMMARY_DATA } from '../data/mentorshipData';
 import {
@@ -50,9 +54,11 @@ interface BookingModalProps {
     ok: boolean;
     error?: string;
     errorCode?: string;
+    bookingId?: string;
+    privateLink?: string;
     syncedToMentorCalendar?: boolean;
   }>;
-  onOpenBookings: () => void;
+  onOpenBookings: (focusBookingId?: string) => void;
 }
 
 type ModalStep = 'schedule' | 'details' | 'confirmed';
@@ -82,7 +88,10 @@ export function BookingModal({
   const [goalNote, setGoalNote] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'id' | 'link' | null>(null);
   const [confirmedSummary, setConfirmedSummary] = useState<{
+    bookingId?: string;
+    privateLink?: string;
     title: string;
     price: string;
     dateLabel?: string;
@@ -103,6 +112,7 @@ export function BookingModal({
     setGoalNote('');
     setErrorMsg(null);
     setIsSubmitting(false);
+    setCopiedKey(null);
     setConfirmedSummary(null);
   }, [target, upcomingDates]);
 
@@ -258,6 +268,14 @@ export function BookingModal({
     setIsSubmitting(true);
     const slotLabel = requiresSlot && selectedSlotObj ? formatSlotDisplay(selectedSlotObj) : 'No live slot required';
 
+    const derivedTimes = deriveSessionTimes({
+      serviceId: target.serviceId,
+      serviceTitle: planInfo.title,
+      planDetail: planInfo.planDetail,
+      appointmentDate: requiresSlot ? selectedDateIso : undefined,
+      preferredSlot: slotLabel,
+    });
+
     try {
       const result = await onConfirmBooking(
         {
@@ -277,6 +295,9 @@ export function BookingModal({
           appointmentDateLabel: requiresSlot ? activeDateObj?.fullLabel : undefined,
           slotId: requiresSlot ? selectedSlotId : undefined,
           preferredSlot: slotLabel,
+          sessionStartTime: derivedTimes.sessionStartTime,
+          sessionEndTime: derivedTimes.sessionEndTime,
+          sessionDurationMinutes: derivedTimes.sessionDurationMinutes,
           testDetails: target.serviceId === 'test-analysis' ? testDetails.trim() : undefined,
           helpTopics: selectedTopics.length > 0 ? selectedTopics : undefined,
           goal: goalNote.trim(),
@@ -295,7 +316,7 @@ export function BookingModal({
       }
 
       const draftForLink: BookingRecord = {
-        id: 'pending',
+        id: result.bookingId ?? 'pending',
         serviceId: target.serviceId,
         serviceTitle: planInfo.title,
         planDetail: planInfo.planDetail,
@@ -312,14 +333,19 @@ export function BookingModal({
         appointmentDateLabel: requiresSlot ? activeDateObj?.fullLabel : undefined,
         slotId: requiresSlot ? selectedSlotId : undefined,
         preferredSlot: slotLabel,
+        sessionStartTime: derivedTimes.sessionStartTime,
+        sessionEndTime: derivedTimes.sessionEndTime,
+        sessionDurationMinutes: derivedTimes.sessionDurationMinutes,
         testDetails: target.serviceId === 'test-analysis' ? testDetails.trim() : undefined,
         helpTopics: selectedTopics.length > 0 ? selectedTopics : undefined,
         goal: goalNote.trim(),
         createdAt: new Date().toISOString(),
-        status: 'Confirmed Request',
+        status: 'Pending',
       };
 
       setConfirmedSummary({
+        bookingId: result.bookingId,
+        privateLink: result.privateLink,
         title: planInfo.title,
         price: planInfo.priceLabel,
         dateLabel: requiresSlot ? activeDateObj?.fullLabel : undefined,
@@ -331,6 +357,12 @@ export function BookingModal({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleCopyConfirmed = (key: 'id' | 'link', value: string) => {
+    void navigator.clipboard?.writeText(value);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 2200);
   };
 
   return (
@@ -831,22 +863,73 @@ export function BookingModal({
                 <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-85" aria-hidden="true" />
               </a>
 
-              <div className="w-full max-w-md p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant text-left flex flex-col gap-1">
-                <span className="font-label text-label-sm text-light-secondary">
-                  {confirmedSummary.dateLabel && confirmedSummary.slotLabel
-                    ? 'Reserved Slot & Plan'
-                    : 'Selected Plan'}
-                </span>
-                <span className="font-title text-title-md text-light-primary">
-                  {confirmedSummary.title} ·{' '}
-                  <span className="font-mono font-semibold tabular-nums">
-                    {confirmedSummary.price}
+              <div className="w-full max-w-md p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant text-left flex flex-col gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-label text-label-sm text-light-secondary">
+                    {confirmedSummary.dateLabel && confirmedSummary.slotLabel
+                      ? 'Reserved Slot & Plan'
+                      : 'Selected Plan'}
                   </span>
-                </span>
-                {confirmedSummary.dateLabel && confirmedSummary.slotLabel && (
-                  <span className="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
-                    {confirmedSummary.dateLabel} · {confirmedSummary.slotLabel}
+                  <span className="font-title text-title-md text-light-primary">
+                    {confirmedSummary.title} ·{' '}
+                    <span className="font-mono font-semibold tabular-nums">
+                      {confirmedSummary.price}
+                    </span>
                   </span>
+                  {confirmedSummary.dateLabel && confirmedSummary.slotLabel && (
+                    <span className="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
+                      {confirmedSummary.dateLabel} · {confirmedSummary.slotLabel}
+                    </span>
+                  )}
+                </div>
+
+                {confirmedSummary.bookingId && (
+                  <div className="pt-2 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="block font-label text-[11px] text-light-on-surface-variant">
+                        Booking ID
+                      </span>
+                      <span className="font-mono text-[12px] text-light-primary break-all">
+                        {confirmedSummary.bookingId}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyConfirmed('id', confirmedSummary.bookingId!)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface text-light-primary font-label text-[11px] hover:bg-light-surface-container cursor-pointer shrink-0"
+                    >
+                      {copiedKey === 'id' ? (
+                        <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>{copiedKey === 'id' ? 'Copied' : 'Copy ID'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {confirmedSummary.privateLink && (
+                  <div className="pt-2 border-t border-light-outline-variant flex flex-col gap-1.5">
+                    <p className="font-body text-[12px] text-light-on-surface-variant">
+                      Save your private tracking link to check booking status or admin notes from any device.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyConfirmed('link', confirmedSummary.privateLink!)}
+                      className="self-start inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-light-secondary/40 bg-light-surface text-light-primary font-label text-[12px] hover:bg-light-secondary/10 cursor-pointer"
+                    >
+                      {copiedKey === 'link' ? (
+                        <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                      ) : (
+                        <Link2 className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
+                      )}
+                      <span>
+                        {copiedKey === 'link'
+                          ? 'Private Tracking Link Copied'
+                          : 'Copy Private Tracking Link'}
+                      </span>
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -871,12 +954,13 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={() => {
+                    const idToFocus = confirmedSummary.bookingId;
                     onClose();
-                    onOpenBookings();
+                    onOpenBookings(idToFocus);
                   }}
                   className="px-gutter-lg py-gutter-sm rounded-md border border-light-primary text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  View My Bookings
+                  View Booking Details
                 </button>
                 <button
                   type="button"

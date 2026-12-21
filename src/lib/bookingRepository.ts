@@ -1,11 +1,19 @@
 import { buildSlotOverrideKey } from '../data/slotConfig';
 import {
+  BookingHistoryEntry,
   BookingRecord,
+  BookingStatus,
   SlotOverridesMap,
   SlotPeriod,
   SlotStatus,
   TimeSlotDefinition,
 } from '../types/seatSprint';
+import { normalizeBookingStatus } from './bookingTime';
+import {
+  BookingTokenMap,
+  hashBookingAccessToken,
+  isValidRawTokenFormat,
+} from './bookingTokens';
 import { supabase } from './supabaseClient';
 
 export type BackendSyncState = 'checking' | 'connected' | 'setup-required' | 'unconfigured';
@@ -24,6 +32,17 @@ interface DbSlotAvailabilityRow {
   status: SlotStatus;
 }
 
+interface DbHistoryEntry {
+  status?: string;
+  note?: string;
+  changed_at?: string;
+  changed_by?: string;
+  previous_date?: string;
+  previous_slot?: string;
+  new_date?: string;
+  new_slot?: string;
+}
+
 interface DbBookingRow {
   id: string;
   service_id: BookingRecord['serviceId'];
@@ -35,18 +54,24 @@ interface DbBookingRow {
   currency: 'INR';
   has_launch_offer: boolean;
   student_name: string;
-  email: string;
-  whatsapp: string;
+  email?: string | null;
+  whatsapp?: string | null;
   stage: string;
   appointment_date: string | null;
   appointment_date_label: string | null;
   slot_id: string | null;
   preferred_slot: string;
+  session_start_time?: string | null;
+  session_end_time?: string | null;
+  session_duration_minutes?: number | null;
   test_details: string | null;
   help_topics: string[] | null;
   goal: string;
-  status: 'Confirmed Request';
+  admin_notes?: string | null;
+  status_history?: DbHistoryEntry[] | null;
+  status: string;
   created_at: string;
+  updated_at?: string | null;
 }
 
 function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
@@ -56,6 +81,29 @@ function isMissingTableError(error: { code?: string; message?: string } | null):
     error.code === '42P01' ||
     (error.message?.includes('Could not find the table') ?? false)
   );
+}
+
+function isMissingRpcError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === 'PGRST202' ||
+    error.code === '42883' ||
+    (error.message?.includes('Could not find the function') ?? false)
+  );
+}
+
+function mapStatusHistory(raw: DbHistoryEntry[] | null | undefined): BookingHistoryEntry[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  return raw.map((entry) => ({
+    status: normalizeBookingStatus(entry.status),
+    note: typeof entry.note === 'string' ? entry.note : '',
+    changedAt: typeof entry.changed_at === 'string' ? entry.changed_at : '',
+    changedBy: typeof entry.changed_by === 'string' ? entry.changed_by : 'system',
+    previousDate: typeof entry.previous_date === 'string' ? entry.previous_date : undefined,
+    previousSlot: typeof entry.previous_slot === 'string' ? entry.previous_slot : undefined,
+    newDate: typeof entry.new_date === 'string' ? entry.new_date : undefined,
+    newSlot: typeof entry.new_slot === 'string' ? entry.new_slot : undefined,
+  }));
 }
 
 function mapBookingRow(row: DbBookingRow): BookingRecord {
@@ -70,18 +118,24 @@ function mapBookingRow(row: DbBookingRow): BookingRecord {
     currency: row.currency,
     hasLaunchOffer: row.has_launch_offer,
     studentName: row.student_name,
-    email: row.email,
-    whatsapp: row.whatsapp,
+    email: row.email ?? undefined,
+    whatsapp: row.whatsapp ?? undefined,
     stage: row.stage,
     appointmentDate: row.appointment_date ?? undefined,
     appointmentDateLabel: row.appointment_date_label ?? undefined,
     slotId: row.slot_id ?? undefined,
     preferredSlot: row.preferred_slot,
+    sessionStartTime: row.session_start_time ?? undefined,
+    sessionEndTime: row.session_end_time ?? undefined,
+    sessionDurationMinutes: row.session_duration_minutes ?? undefined,
     testDetails: row.test_details ?? undefined,
     helpTopics: row.help_topics && row.help_topics.length > 0 ? row.help_topics : undefined,
     goal: row.goal,
+    adminNotes: row.admin_notes ?? undefined,
+    statusHistory: mapStatusHistory(row.status_history),
     createdAt: row.created_at,
-    status: row.status,
+    updatedAt: row.updated_at ?? undefined,
+    status: normalizeBookingStatus(row.status),
   };
 }
 
@@ -123,16 +177,17 @@ export async function fetchPublicSchedule(): Promise<{
 }
 
 export async function submitBookingToSupabase(
-  record: Omit<BookingRecord, 'id' | 'createdAt' | 'status'>
+  record: Omit<BookingRecord, 'id' | 'createdAt' | 'status'>,
+  accessTokenHash?: string
 ): Promise<
-  | { ok: true; id: string; createdAt: string; status: 'Confirmed Request' }
+  | { ok: true; id: string; createdAt: string; updatedAt?: string; status: BookingStatus; usedLegacyRpc?: boolean }
   | { ok: false; code: 'SLOT_UNAVAILABLE' | 'SETUP_REQUIRED' | 'ERROR'; error: string }
 > {
   if (!supabase) {
     return { ok: false, code: 'SETUP_REQUIRED', error: 'Supabase is not configured.' };
   }
 
-  const { data, error } = await supabase.rpc('create_booking_atomic', {
+  const basePayload = {
     p_service_id: record.serviceId,
     p_service_title: record.serviceTitle,
     p_plan_detail: record.planDetail,
@@ -151,7 +206,25 @@ export async function submitBookingToSupabase(
     p_test_details: record.testDetails ?? null,
     p_help_topics: record.helpTopics ?? [],
     p_goal: record.goal ?? '',
+  };
+
+  let usedLegacyRpc = false;
+  let { data, error } = await supabase.rpc('create_booking_atomic', {
+    ...basePayload,
+    p_access_token_hash: accessTokenHash ?? null,
+    p_session_start_time: record.sessionStartTime ?? null,
+    p_session_end_time: record.sessionEndTime ?? null,
+    p_session_duration_minutes: record.sessionDurationMinutes ?? null,
   });
+
+  // Backward-compatibility: if the new SQL migration hasn't been executed yet,
+  // retry with the original 18-parameter signature so bookings never break.
+  if (error && isMissingRpcError(error)) {
+    usedLegacyRpc = true;
+    const legacyRes = await supabase.rpc('create_booking_atomic', basePayload);
+    data = legacyRes.data;
+    error = legacyRes.error;
+  }
 
   if (error) {
     if (error.message?.includes('SLOT_UNAVAILABLE')) {
@@ -161,18 +234,18 @@ export async function submitBookingToSupabase(
         error: 'This time slot has already been booked or marked unavailable. Please select another slot.',
       };
     }
-    if (isMissingTableError(error) || error.code === 'PGRST202') {
+    if (isMissingTableError(error) || isMissingRpcError(error)) {
       return {
         ok: false,
         code: 'SETUP_REQUIRED',
-        error: 'Supabase tables or booking function are missing. Run supabase/schema.sql in your Supabase SQL Editor.',
+        error: 'Supabase booking function is missing. Run supabase/booking_details_migration.sql in your Supabase SQL Editor.',
       };
     }
     if (error.code === '42501') {
       return {
         ok: false,
         code: 'SETUP_REQUIRED',
-        error: 'Supabase permission denied. Re-run the GRANT statements from supabase/schema.sql in your Supabase SQL Editor.',
+        error: 'Supabase permission denied. Re-run the GRANT statements from supabase/booking_details_migration.sql in your Supabase SQL Editor.',
       };
     }
     return {
@@ -182,12 +255,121 @@ export async function submitBookingToSupabase(
     };
   }
 
-  const payload = data as { id: string; created_at: string; status: 'Confirmed Request' };
+  const payload = data as {
+    id: string;
+    created_at: string;
+    updated_at?: string;
+    status?: string;
+  };
   return {
     ok: true,
     id: payload.id,
     createdAt: payload.created_at,
-    status: payload.status ?? 'Confirmed Request',
+    updatedAt: payload.updated_at,
+    status: normalizeBookingStatus(payload.status),
+    usedLegacyRpc,
+  };
+}
+
+/**
+ * Securely refreshes a student's bookings using SHA-256 hashes of locally held access tokens.
+ * Never queries or exposes records by email or WhatsApp alone.
+ */
+export async function fetchStudentBookingsByTokens(tokenMap: BookingTokenMap): Promise<{
+  ok: boolean;
+  bookings: BookingRecord[];
+  setupRequired?: boolean;
+  error?: string;
+}> {
+  if (!supabase) {
+    return { ok: false, bookings: [], error: 'Supabase is not configured.' };
+  }
+
+  const entries = Object.entries(tokenMap)
+    .filter(([id, rawToken]) => Boolean(id) && isValidRawTokenFormat(rawToken))
+    .slice(0, 50);
+
+  if (entries.length === 0) {
+    return { ok: true, bookings: [] };
+  }
+
+  const hashedPayload = await Promise.all(
+    entries.map(async ([id, rawToken]) => ({
+      id,
+      token_hash: await hashBookingAccessToken(rawToken),
+    }))
+  );
+
+  const { data, error } = await supabase.rpc('get_student_bookings_by_tokens', {
+    p_tokens: hashedPayload,
+  });
+
+  if (error) {
+    if (isMissingRpcError(error)) {
+      return { ok: false, bookings: [], setupRequired: true };
+    }
+    return { ok: false, bookings: [], error: error.message };
+  }
+
+  const rows = Array.isArray(data) ? (data as DbBookingRow[]) : [];
+  return {
+    ok: true,
+    bookings: rows.map(mapBookingRow),
+  };
+}
+
+/**
+ * Verifies a single Booking ID + raw access token against its stored SHA-256 hash in Supabase.
+ */
+export async function verifyAndFetchStudentBooking(
+  bookingId: string,
+  rawToken: string
+): Promise<{
+  ok: boolean;
+  booking?: BookingRecord;
+  setupRequired?: boolean;
+  error?: string;
+}> {
+  if (!supabase) {
+    return { ok: false, error: 'Supabase is not configured.' };
+  }
+
+  const trimmedId = bookingId.trim();
+  const trimmedToken = rawToken.trim();
+  if (!trimmedId || !isValidRawTokenFormat(trimmedToken)) {
+    return {
+      ok: false,
+      error: 'Enter a valid Booking ID and private access code (from your confirmation link).',
+    };
+  }
+
+  const tokenHash = await hashBookingAccessToken(trimmedToken);
+  const { data, error } = await supabase.rpc('get_student_booking_by_token', {
+    p_booking_id: trimmedId,
+    p_access_token_hash: tokenHash,
+  });
+
+  if (error) {
+    if (isMissingRpcError(error)) {
+      return {
+        ok: false,
+        setupRequired: true,
+        error: 'Secure booking lookup requires running supabase/booking_details_migration.sql once in Supabase.',
+      };
+    }
+    return { ok: false, error: error.message || 'Could not verify booking link.' };
+  }
+
+  if (!data) {
+    return {
+      ok: false,
+      error: 'No matching booking was found for that Booking ID and access token.',
+    };
+  }
+
+  return {
+    ok: true,
+    booking: mapBookingRow(data as DbBookingRow),
   };
 }
 
@@ -208,6 +390,97 @@ export async function fetchAdminBookings(): Promise<{
   return {
     ok: true,
     bookings: ((data as DbBookingRow[]) ?? []).map(mapBookingRow),
+  };
+}
+
+export async function adminUpdateBookingInDb(params: {
+  bookingId: string;
+  status?: BookingStatus;
+  adminNotes?: string;
+  note?: string;
+  reopenSlot?: boolean;
+}): Promise<{
+  ok: boolean;
+  booking?: BookingRecord;
+  setupRequired?: boolean;
+  error?: string;
+}> {
+  if (!supabase) return { ok: false, error: 'Supabase is not configured.' };
+
+  const { data, error } = await supabase.rpc('admin_update_booking_atomic', {
+    p_booking_id: params.bookingId,
+    p_status: params.status ?? null,
+    p_admin_notes: params.adminNotes ?? null,
+    p_note: params.note ?? null,
+    p_reopen_slot: Boolean(params.reopenSlot),
+  });
+
+  if (error) {
+    if (isMissingRpcError(error)) {
+      return {
+        ok: false,
+        setupRequired: true,
+        error: 'Run supabase/booking_details_migration.sql once in Supabase to enable status updates, notes, and booking history.',
+      };
+    }
+    return { ok: false, error: error.message || 'Could not update booking.' };
+  }
+
+  return {
+    ok: true,
+    booking: data ? mapBookingRow(data as DbBookingRow) : undefined,
+  };
+}
+
+export async function adminRescheduleBookingInDb(params: {
+  bookingId: string;
+  newDate: string;
+  newDateLabel: string;
+  newSlotId: string;
+  newPreferredSlot: string;
+  newStartTime?: string;
+  newEndTime?: string;
+  note?: string;
+}): Promise<{
+  ok: boolean;
+  booking?: BookingRecord;
+  code?: 'SLOT_UNAVAILABLE' | 'SETUP_REQUIRED' | 'ERROR';
+  error?: string;
+}> {
+  if (!supabase) return { ok: false, code: 'SETUP_REQUIRED', error: 'Supabase is not configured.' };
+
+  const { data, error } = await supabase.rpc('admin_reschedule_booking_atomic', {
+    p_booking_id: params.bookingId,
+    p_new_date: params.newDate,
+    p_new_date_label: params.newDateLabel,
+    p_new_slot_id: params.newSlotId,
+    p_new_preferred_slot: params.newPreferredSlot,
+    p_new_start_time: params.newStartTime ?? null,
+    p_new_end_time: params.newEndTime ?? null,
+    p_note: params.note ?? null,
+  });
+
+  if (error) {
+    if (error.message?.includes('SLOT_UNAVAILABLE')) {
+      return {
+        ok: false,
+        code: 'SLOT_UNAVAILABLE',
+        error: 'The selected time slot is already booked or unavailable. Choose another slot.',
+      };
+    }
+    if (isMissingRpcError(error)) {
+      return {
+        ok: false,
+        code: 'SETUP_REQUIRED',
+        error: 'Run supabase/booking_details_migration.sql once in Supabase to enable atomic rescheduling.',
+      };
+    }
+    return { ok: false, code: 'ERROR', error: error.message || 'Could not reschedule booking.' };
+  }
+
+  return {
+    ok: true,
+    booking: data ? mapBookingRow(data as DbBookingRow) : undefined,
   };
 }
 
