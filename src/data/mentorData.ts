@@ -32,8 +32,8 @@ export const MENTOR_PROFILE = {
   name: 'Sahej Chhabra',
   position: 'First-Year MBBS Student',
   college: 'R.N.T. Medical College, Udaipur, Rajasthan',
-  /** Optional static path if you place an image file in /src/assets/images/ later */
-  defaultPhotoUrl: null as string | null,
+  /** Original mentor portrait photograph */
+  defaultPhotoUrl: '/assets/aistudio/IMG-20261106-WA0024_ec656e09.jpg' as string | null,
   introductionParagraphs: [
     "Hi, I'm Sahej Chhabra, a first-year MBBS student at R.N.T. Medical College, Udaipur.",
     'Having experienced the NEET preparation journey firsthand, I understand the challenges students face — managing multiple subjects, staying consistent, analyzing mock tests, handling pressure, and figuring out what actually works.',

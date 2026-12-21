@@ -53,7 +53,7 @@ export function Navbar({ onOpenBookings, bookingCount }: NavbarProps) {
             <a
               key={link.href}
               href={link.href}
-              className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change whitespace-nowrap shrink-0"
+              className="nav-link-underline font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change whitespace-nowrap shrink-0"
             >
               {link.label}
             </a>
@@ -98,42 +98,52 @@ export function Navbar({ onOpenBookings, bookingCount }: NavbarProps) {
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-light-outline-variant bg-light-surface px-gutter-md py-gutter-lg">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-gutter-md">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={handleLinkClick}
-                className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-gutter-xs"
+      {/* Smooth Animated Mobile Navigation Drawer */}
+      <div
+        aria-hidden={!mobileMenuOpen}
+        className={`lg:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+          mobileMenuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="border-t border-light-outline-variant bg-light-surface px-gutter-md py-gutter-lg">
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-gutter-md">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={handleLinkClick}
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors py-gutter-xs"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={handleBookingsClick}
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className="flex items-center justify-between text-left font-label text-label-lg text-light-primary py-gutter-xs cursor-pointer"
               >
-                {link.label}
+                <span>My Bookings</span>
+                {bookingCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-[11px] font-mono tabular-nums">
+                    {bookingCount}
+                  </span>
+                )}
+              </button>
+              <a
+                href="#services"
+                onClick={handleLinkClick}
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg active:scale-[0.98] transition-all duration-150"
+              >
+                Get Mentored
               </a>
-            ))}
-            <button
-              type="button"
-              onClick={handleBookingsClick}
-              className="flex items-center justify-between text-left font-label text-label-lg text-light-primary py-gutter-xs cursor-pointer"
-            >
-              <span>My Bookings</span>
-              {bookingCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-[11px] font-mono tabular-nums">
-                  {bookingCount}
-                </span>
-              )}
-            </button>
-            <a
-              href="#services"
-              onClick={handleLinkClick}
-              className="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg"
-            >
-              Get Mentored
-            </a>
-          </nav>
+            </nav>
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

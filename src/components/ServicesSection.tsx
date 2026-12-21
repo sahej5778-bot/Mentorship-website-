@@ -18,6 +18,7 @@ import {
   TEST_ANALYSIS_PRICING,
 } from '../data/pricingConfig';
 import { DurationOption, LongTermPlanId, ServiceId } from '../types/seatSprint';
+import { getRevealClass, useScrollReveal } from '../hooks/useScrollReveal';
 
 interface ServicesSectionProps {
   selectedDuration: DurationOption;
@@ -37,14 +38,20 @@ export function ServicesSection({
   const activeLtPlan = LONG_TERM_PLANS[selectedLtPlan];
   const activeOneToOne = ONE_TO_ONE_PRICING[selectedDuration];
   const configuredLimitNote = getConfiguredLimitNote();
+  const { ref: sectionRef, visible: isVisible } = useScrollReveal<HTMLElement>({ threshold: 0.06 });
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       className="bg-light-surface py-section lg:py-section-lg border-b border-light-outline-variant"
     >
       <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+        <div
+          className={`flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl ${getRevealClass(
+            isVisible
+          )}`}
+        >
           <div className="max-w-2xl">
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
               Choose Your Mentorship
@@ -64,7 +71,12 @@ export function ServicesSection({
         </div>
 
         {/* Launch Offer Banner */}
-        <div className="mb-section-sm rounded-xl bg-light-primary text-light-on-primary border border-light-secondary/60 px-gutter-lg py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl shadow-[var(--shadow-navy)] flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+        <div
+          className={`mb-section-sm rounded-xl bg-light-primary text-light-on-primary border border-light-secondary/60 px-gutter-lg py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl shadow-[var(--shadow-navy)] flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg ${getRevealClass(
+            isVisible,
+            'delay-75'
+          )}`}
+        >
           <div className="flex items-start gap-gutter-md max-w-3xl">
             <div className="w-11 h-11 rounded-md bg-light-secondary/90 text-light-on-secondary flex items-center justify-center shrink-0 mt-0.5">
               <Tag className="w-5 h-5" aria-hidden="true" />
@@ -99,7 +111,12 @@ export function ServicesSection({
           className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch mb-section-sm"
         >
           {/* 1. Seven-Day Chat Mentorship */}
-          <article className="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full">
+          <article
+            className={`service-card-hover flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full ${getRevealClass(
+              isVisible,
+              'delay-100'
+            )}`}
+          >
             <div className="flex flex-col gap-gutter-md">
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-xs">
@@ -184,7 +201,7 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={() => onChooseService('chat-7d')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change text-center whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low hover:border-light-secondary/60 active:scale-[0.98] transition-all duration-state-change text-center whitespace-nowrap cursor-pointer"
               >
                 {CHAT_7D_PRICING.ctaLabel}
               </button>
@@ -192,7 +209,12 @@ export function ServicesSection({
           </article>
 
           {/* 2. One-to-One Mentorship Session (30 Mins / 60 Mins) */}
-          <article className="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full">
+          <article
+            className={`service-card-hover flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full ${getRevealClass(
+              isVisible,
+              'delay-150'
+            )}`}
+          >
             <div className="flex flex-col gap-gutter-md">
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-xs">
@@ -310,7 +332,7 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={() => onChooseService('one-to-one')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change text-center whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary hover:shadow-sm active:scale-[0.98] transition-all duration-state-change text-center whitespace-nowrap cursor-pointer"
               >
                 {activeOneToOne.ctaLabel}
               </button>
@@ -318,7 +340,12 @@ export function ServicesSection({
           </article>
 
           {/* 3. Live NEET Test Analysis (Distinct Diagnostic Accent) */}
-          <article className="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-low border-2 border-light-secondary shadow-[var(--shadow-card)] h-full">
+          <article
+            className={`service-card-hover flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-surface-container-low border-2 border-light-secondary shadow-[var(--shadow-card)] h-full ${getRevealClass(
+              isVisible,
+              'delay-200'
+            )}`}
+          >
             <div className="flex flex-col gap-gutter-md">
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-xs">
@@ -402,7 +429,7 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={() => onChooseService('test-analysis')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change text-center whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary hover:shadow-sm active:scale-[0.98] transition-all duration-state-change text-center whitespace-nowrap cursor-pointer"
               >
                 {TEST_ANALYSIS_PRICING.ctaLabel}
               </button>
@@ -410,7 +437,12 @@ export function ServicesSection({
           </article>
 
           {/* 4. Long-Term NEET Mentorship Plans (Standard Pricing — No Launch Discount) */}
-          <article className="flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-primary text-light-on-primary shadow-[var(--shadow-flagship)] ring-2 ring-electric h-full">
+          <article
+            className={`service-card-hover-dark flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-light-primary text-light-on-primary shadow-[var(--shadow-flagship)] ring-2 ring-electric h-full ${getRevealClass(
+              isVisible,
+              'delay-300'
+            )}`}
+          >
             <div className="flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
@@ -509,7 +541,7 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={() => onChooseService('long-term')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change text-center whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary font-label text-label-lg hover:bg-light-surface-container hover:shadow-sm active:scale-[0.98] transition-all duration-state-change text-center whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {activeLtPlan.ctaLabel}
               </button>
@@ -520,7 +552,10 @@ export function ServicesSection({
         {/* Comparison Section */}
         <div
           id="compare-plans"
-          className="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg lg:p-gutter-xl"
+          className={`rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg lg:p-gutter-xl ${getRevealClass(
+            isVisible,
+            'delay-300'
+          )}`}
         >
           <div className="mb-gutter-lg">
             <h3 className="font-headline text-headline-md text-light-primary mb-gutter-xs">

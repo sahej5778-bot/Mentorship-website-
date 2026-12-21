@@ -10,6 +10,7 @@ import {
   Copy,
   ExternalLink,
   Link2,
+  Loader2,
   MessageCircle,
   Send,
   ShieldCheck,
@@ -88,6 +89,7 @@ export function BookingModal({
   const [goalNote, setGoalNote] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [copiedKey, setCopiedKey] = useState<'id' | 'link' | null>(null);
   const [confirmedSummary, setConfirmedSummary] = useState<{
     bookingId?: string;
@@ -112,9 +114,19 @@ export function BookingModal({
     setGoalNote('');
     setErrorMsg(null);
     setIsSubmitting(false);
+    setIsClosing(false);
     setCopiedKey(null);
     setConfirmedSummary(null);
   }, [target, upcomingDates]);
+
+  const handleRequestClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 170);
+  };
 
   // Escape key & body scroll lock
   useEffect(() => {
@@ -123,7 +135,13 @@ export function BookingModal({
     document.body.style.overflow = 'hidden';
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        setIsClosing(true);
+        window.setTimeout(() => {
+          setIsClosing(false);
+          onClose();
+        }, 170);
+      }
     };
     document.addEventListener('keydown', handleKey);
     return () => {
@@ -367,14 +385,18 @@ export function BookingModal({
 
   return (
     <div
-      className="animate-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-gutter-md bg-light-primary/65 backdrop-blur-[2px]"
+      className={`${
+        isClosing ? 'animate-modal-backdrop-out' : 'animate-modal-backdrop'
+      } fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-gutter-md bg-light-primary/65 backdrop-blur-[2px]`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      onClick={onClose}
+      onClick={handleRequestClose}
     >
       <div
-        className="animate-modal-panel w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-flagship)] overflow-hidden"
+        className={`${
+          isClosing ? 'animate-modal-panel-out' : 'animate-modal-panel'
+        } w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-flagship)] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Plan Header (Auto-Recognized Service + Price) */}
@@ -408,8 +430,8 @@ export function BookingModal({
             <button
               type="button"
               aria-label="Close booking popup"
-              onClick={onClose}
-              className="w-9 h-9 rounded-md bg-light-on-primary-container/70 border border-light-secondary text-light-on-primary flex items-center justify-center hover:bg-light-secondary transition-colors cursor-pointer shrink-0"
+              onClick={handleRequestClose}
+              className="w-9 h-9 rounded-md bg-light-on-primary-container/70 border border-light-secondary text-light-on-primary flex items-center justify-center hover:bg-light-secondary active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -820,8 +842,11 @@ export function BookingModal({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap shrink-0 tabular-nums"
+                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary active:scale-[0.98] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap shrink-0 tabular-nums"
                 >
+                  {isSubmitting && (
+                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                  )}
                   <span>{isSubmitting ? 'Saving Booking…' : planInfo.submitLabel}</span>
                   {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
                 </button>
@@ -831,8 +856,8 @@ export function BookingModal({
 
           {/* STEP 3: Confirmation */}
           {step === 'confirmed' && confirmedSummary && (
-            <div className="py-gutter-md flex flex-col items-center text-center gap-gutter-md">
-              <div className="w-14 h-14 rounded-full bg-success-container text-success flex items-center justify-center">
+            <div className="animate-hero-in py-gutter-md flex flex-col items-center text-center gap-gutter-md">
+              <div className="animate-success-pop w-14 h-14 rounded-full bg-success-container text-success flex items-center justify-center shadow-sm">
                 <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
               </div>
               <div className="flex flex-col gap-2 max-w-md">
@@ -964,8 +989,8 @@ export function BookingModal({
                 </button>
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="px-gutter-lg py-gutter-sm rounded-md border border-light-outline-variant text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={handleRequestClose}
+                  className="px-gutter-lg py-gutter-sm rounded-md border border-light-outline-variant text-light-primary font-label text-label-lg hover:bg-light-surface-container-low active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
                 >
                   Done
                 </button>

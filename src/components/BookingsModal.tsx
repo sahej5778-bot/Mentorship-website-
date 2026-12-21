@@ -9,6 +9,7 @@ import {
   Copy,
   History,
   Link2,
+  Loader2,
   MessageSquareText,
   RefreshCw,
   ShieldCheck,
@@ -69,9 +70,11 @@ export function BookingsModal({
   const [manualToken, setManualToken] = useState('');
   const [retrieveLoading, setRetrieveLoading] = useState(false);
   const [retrieveError, setRetrieveError] = useState<string | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
+    setIsClosing(false);
     if (initialBookingId) {
       setSelectedBookingId(initialBookingId);
     } else {
@@ -79,6 +82,15 @@ export function BookingsModal({
     }
     setRetrieveError(null);
   }, [isOpen, initialBookingId]);
+
+  const handleRequestClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 170);
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,7 +102,11 @@ export function BookingsModal({
         if (selectedBookingId) {
           setSelectedBookingId(null);
         } else {
-          onClose();
+          setIsClosing(true);
+          window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+          }, 170);
         }
       }
     };
@@ -203,14 +219,18 @@ export function BookingsModal({
 
   return (
     <div
-      className="animate-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-gutter-md bg-light-primary/65 backdrop-blur-[2px]"
+      className={`${
+        isClosing ? 'animate-modal-backdrop-out' : 'animate-modal-backdrop'
+      } fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-gutter-md bg-light-primary/65 backdrop-blur-[2px]`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="bookings-modal-title"
-      onClick={onClose}
+      onClick={handleRequestClose}
     >
       <div
-        className="animate-modal-panel w-full sm:max-w-2xl max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-flagship)] overflow-hidden"
+        className={`${
+          isClosing ? 'animate-modal-panel-out' : 'animate-modal-panel'
+        } w-full sm:max-w-2xl max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-flagship)] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -257,8 +277,8 @@ export function BookingsModal({
             <button
               type="button"
               aria-label="Close My Bookings"
-              onClick={onClose}
-              className="w-9 h-9 rounded-md border border-light-secondary text-light-on-primary flex items-center justify-center hover:bg-light-secondary transition-colors cursor-pointer"
+              onClick={handleRequestClose}
+              className="w-9 h-9 rounded-md border border-light-secondary text-light-on-primary flex items-center justify-center hover:bg-light-secondary active:scale-95 transition-all cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -611,9 +631,12 @@ export function BookingsModal({
               <button
                 type="submit"
                 disabled={retrieveLoading}
-                className="self-start inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors cursor-pointer disabled:opacity-60"
+                className="self-start inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary active:scale-[0.98] transition-all cursor-pointer disabled:opacity-70"
               >
-                {retrieveLoading ? 'Verifying…' : 'Verify & Open Booking'}
+                {retrieveLoading && (
+                  <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                )}
+                <span>{retrieveLoading ? 'Verifying…' : 'Verify & Open Booking'}</span>
               </button>
             </form>
           ) : visibleList.length === 0 ? (

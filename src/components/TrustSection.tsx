@@ -1,4 +1,5 @@
 import { CalendarCheck, GraduationCap, LineChart, MessageSquare, Route } from 'lucide-react';
+import { getRevealClass, useScrollReveal } from '../hooks/useScrollReveal';
 
 const BENEFITS = [
   {
@@ -43,11 +44,18 @@ const BENEFITS = [
   },
 ];
 
+const STAGGER_DELAYS = ['delay-75', 'delay-150', 'delay-200', 'delay-300', 'delay-300'];
+
 export function TrustSection() {
+  const { ref: sectionRef, visible: isVisible } = useScrollReveal<HTMLElement>();
+
   return (
-    <section className="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant">
+    <section
+      ref={sectionRef}
+      className="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant"
+    >
       <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
-        <div className="max-w-2xl mb-section-sm">
+        <div className={`max-w-2xl mb-section-sm ${getRevealClass(isVisible)}`}>
           <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
             Built around what actually moves your NEET score
           </h2>
@@ -58,12 +66,15 @@ export function TrustSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-6 gap-gutter-lg items-stretch">
-          {BENEFITS.map((benefit) => {
+          {BENEFITS.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
               <article
                 key={benefit.id}
-                className={`${benefit.colSpan} flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full`}
+                className={`${benefit.colSpan} service-card-hover flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] h-full ${getRevealClass(
+                  isVisible,
+                  STAGGER_DELAYS[index] ?? ''
+                )}`}
               >
                 <header className="flex items-start gap-gutter-md">
                   <div className="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-secondary shrink-0">

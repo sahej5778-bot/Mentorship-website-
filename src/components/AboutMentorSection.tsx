@@ -1,12 +1,9 @@
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+
 import {
   ArrowRight,
   Award,
   BookOpen,
   Compass,
-  GraduationCap,
-  ImagePlus,
-  Trash2,
   TrendingUp,
 } from 'lucide-react';
 import {
@@ -19,199 +16,147 @@ import {
   STUDENT_HIGHLIGHT,
   WHY_STARTED_SEAT_SPRINT,
 } from '../data/mentorData';
-
-const MENTOR_PHOTO_STORAGE_KEY = 'seat_sprint_mentor_photo_v1';
+import { getRevealClass, useScrollReveal } from '../hooks/useScrollReveal';
 
 export function AboutMentorSection() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(MENTOR_PHOTO_STORAGE_KEY) || MENTOR_PROFILE.defaultPhotoUrl;
-    } catch {
-      return MENTOR_PROFILE.defaultPhotoUrl;
-    }
-  });
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const { ref: sectionRef, visible: isVisible } = useScrollReveal<HTMLElement>({ threshold: 0.08 });
 
-  useEffect(() => {
-    try {
-      if (photoUrl) {
-        localStorage.setItem(MENTOR_PHOTO_STORAGE_KEY, photoUrl);
-      } else {
-        localStorage.removeItem(MENTOR_PHOTO_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage quota limits for large images
-    }
-  }, [photoUrl]);
-
-  const handlePhotoSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please select a valid image file (JPG, PNG, or WebP).');
-      return;
-    }
-    if (file.size > 4 * 1024 * 1024) {
-      setUploadError('Please choose an image smaller than 4 MB.');
-      return;
-    }
-
-    setUploadError(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPhotoUrl(reader.result);
-      }
-    };
-    reader.onerror = () => {
-      setUploadError('Could not read that image file. Please try another photo.');
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const revealClass = (delayClass = '') => getRevealClass(isVisible, delayClass);
 
   return (
     <section
+      ref={sectionRef}
       id="about-mentor"
-      className="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant"
+      className="relative overflow-hidden bg-gradient-to-b from-light-surface via-light-surface-container-low to-soft-blue/70 py-section lg:py-section-lg border-b border-light-outline-variant"
     >
-      <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-section-sm">
+      {/* Subtle Decorative Ambient Navy & Light-Blue Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-electric/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-light-primary/[0.06] blur-3xl"
+      />
+
+      <div className="relative max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-section-sm">
         {/* Section Header */}
-        <div className="max-w-3xl flex flex-col gap-gutter-sm">
+        <div className={`max-w-3xl flex flex-col gap-gutter-sm ${revealClass()}`}>
           <div className="inline-flex items-center gap-gutter-sm self-start text-light-secondary">
-            <span className="h-px w-6 bg-light-secondary" aria-hidden="true" />
-            <span className="font-label text-label-sm tracking-wide">
+            <span
+              className="h-[2px] w-8 rounded-full bg-gradient-to-r from-light-primary via-light-secondary to-electric"
+              aria-hidden="true"
+            />
+            <span className="font-label text-label-sm tracking-widest uppercase">
               {MENTOR_PROFILE.sectionLabel}
             </span>
           </div>
-          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary text-balance">
+          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary tracking-tight text-balance">
             {MENTOR_PROFILE.headline}
           </h2>
-          <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
+          <p className="font-body text-body-lg text-light-on-surface-variant leading-relaxed text-pretty">
             {MENTOR_PROFILE.supportingHeadline}
           </p>
         </div>
 
-        {/* Profile Split: Uploadable Photo Frame + Personal Introduction */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-          {/* Mentor Portrait Card */}
-          <div className="lg:col-span-4 flex flex-col gap-gutter-md">
-            <div className="relative">
+        {/* Profile Split: Premium Mentor Portrait Card + Personal Introduction */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-10 items-stretch">
+          {/* Premium Mentor Profile Card */}
+          <div className={`lg:col-span-4 flex flex-col gap-gutter-sm ${revealClass('delay-100')}`}>
+            <div className="group relative flex-1 flex flex-col">
+              {/* Soft Refined Ambient Glow */}
               <div
                 aria-hidden="true"
-                className="hidden sm:block absolute -bottom-2.5 -right-2.5 inset-0 rounded-xl bg-light-surface-container border border-light-outline-variant/60"
+                className="pointer-events-none absolute -inset-2 rounded-[26px] bg-gradient-to-br from-light-primary/20 via-light-secondary/15 to-electric/25 blur-2xl opacity-65 transition-opacity duration-500 ease-out group-hover:opacity-95"
               />
-              <div className="relative overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface shadow-[var(--shadow-card)] aspect-[3/4] flex flex-col">
-                {photoUrl ? (
-                  <img
-                    src={photoUrl}
-                    alt={`${MENTOR_PROFILE.name}, ${MENTOR_PROFILE.position}`}
-                    className="w-full h-full object-cover object-center"
-                  />
-                ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center gap-gutter-md p-gutter-xl text-center bg-gradient-to-b from-light-surface via-light-surface-container-low to-light-surface-container">
-                    <div className="w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
-                      <GraduationCap className="w-8 h-8" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <p className="font-headline text-title-lg text-light-primary">
+
+              {/* Layered Offset Accent Frame */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block pointer-events-none absolute -bottom-2.5 -right-2.5 inset-0 rounded-2xl bg-gradient-to-br from-light-primary/10 via-light-secondary/12 to-electric/20 border border-light-secondary/20 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              />
+
+              {/* Gradient-Bordered Portrait Card */}
+              <div className="relative flex-1 flex flex-col p-[1.5px] rounded-2xl bg-gradient-to-br from-light-primary via-light-secondary/80 to-electric/80 shadow-[0_18px_46px_-14px_rgba(15,37,71,0.22),0_0_26px_-8px_rgba(14,165,233,0.24)] transition-all duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_24px_56px_-14px_rgba(15,37,71,0.28),0_0_36px_-6px_rgba(14,165,233,0.34)]">
+                <div className="flex-1 flex flex-col overflow-hidden rounded-[14.5px] bg-white">
+                  {/* Photo Surface — Exact 3:4 mentor photograph permanently displayed edge-to-edge */}
+                  <div className="relative aspect-[3/4] flex-1 bg-white overflow-hidden">
+                    <img
+                      src={MENTOR_PROFILE.defaultPhotoUrl ?? '/assets/aistudio/IMG-20261106-WA0024_ec656e09.jpg'}
+                      alt={`${MENTOR_PROFILE.name}, ${MENTOR_PROFILE.position}`}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100 select-none"
+                    />
+                  </div>
+
+                  {/* Unified Mentor Identity Footer */}
+                  <div className="relative bg-gradient-to-b from-light-surface to-light-surface-container-low border-t border-light-outline-variant/70 px-gutter-md sm:px-gutter-lg py-gutter-md">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-light-primary via-light-secondary to-electric opacity-80"
+                    />
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <h3 className="font-headline text-title-lg text-light-primary leading-snug">
                         {MENTOR_PROFILE.name}
+                      </h3>
+                      <p className="font-label text-label-sm text-light-secondary">
+                        {MENTOR_PROFILE.position}
                       </p>
-                      <p className="font-body text-body-sm text-light-on-surface-variant">
-                        Profile photograph placeholder
+                      <p className="font-body text-body-sm text-light-on-surface-variant leading-snug pt-0.5">
+                        {MENTOR_PROFILE.college}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <ImagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Upload Your Photo</span>
-                    </button>
                   </div>
-                )}
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoSelect}
-                  className="sr-only"
-                  aria-label="Upload mentor profile photograph"
-                />
-              </div>
-            </div>
-
-            {uploadError && (
-              <p className="font-body text-body-sm text-light-error" role="alert">
-                {uploadError}
-              </p>
-            )}
-
-            {/* Caption + Photo Actions */}
-            <div className="flex flex-col gap-gutter-xs pt-gutter-xs">
-              <div className="flex items-start justify-between gap-gutter-sm">
-                <div>
-                  <h3 className="font-headline text-title-lg text-light-primary">
-                    {MENTOR_PROFILE.name}
-                  </h3>
-                  <p className="font-label text-label-sm text-light-secondary">
-                    {MENTOR_PROFILE.position}
-                  </p>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    {MENTOR_PROFILE.college}
-                  </p>
                 </div>
-                {photoUrl && (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-gutter-sm py-1 rounded-sm border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-sm hover:bg-light-surface-container-low transition-colors cursor-pointer"
-                    >
-                      Change
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Remove uploaded photo"
-                      onClick={() => setPhotoUrl(null)}
-                      className="p-1.5 rounded-sm border border-light-outline-variant bg-light-surface text-light-outline hover:text-light-error transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
           </div>
 
           {/* Personal Introduction */}
-          <div className="lg:col-span-8 p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-              <BookOpen className="w-5 h-5 text-light-secondary shrink-0" aria-hidden="true" />
-              <h3 className="font-headline text-title-lg text-light-primary">
-                Personal Introduction
-              </h3>
-            </div>
+          <div
+            className={`lg:col-span-8 relative overflow-hidden rounded-2xl bg-light-surface border border-light-outline-variant/85 shadow-[0_14px_38px_-14px_rgba(15,37,71,0.12)] flex flex-col justify-between ${revealClass(
+              'delay-200'
+            )}`}
+          >
+            {/* Top Navy & Light-Blue Gradient Accent Bar */}
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-light-primary via-light-secondary to-electric"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-soft-blue blur-2xl"
+            />
 
-            <div className="flex flex-col gap-gutter-md">
-              {MENTOR_PROFILE.introductionParagraphs.map((paragraph) => (
-                <p
-                  key={paragraph}
-                  className="font-body text-body-md text-light-on-surface-variant leading-relaxed text-pretty"
-                >
-                  {paragraph}
-                </p>
-              ))}
+            <div className="relative p-gutter-lg sm:p-gutter-xl lg:p-10 flex flex-col gap-gutter-lg h-full">
+              <div className="flex items-center gap-gutter-sm pb-gutter-md border-b border-light-outline-variant/80">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+                  <BookOpen className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-headline text-headline-md text-light-primary">
+                  Personal Introduction
+                </h3>
+              </div>
+
+              <div className="flex flex-col gap-gutter-md lg:gap-5 flex-1 justify-center">
+                {MENTOR_PROFILE.introductionParagraphs.map((paragraph, idx) => (
+                  <p
+                    key={paragraph}
+                    className={`font-body leading-relaxed text-pretty ${
+                      idx === 0
+                        ? 'text-body-lg text-light-primary font-medium'
+                        : 'text-body-md text-light-on-surface-variant'
+                    }`}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Academic Achievements Grid */}
-        <div className="flex flex-col gap-gutter-lg">
+        <div className={`flex flex-col gap-gutter-lg ${revealClass('delay-200')}`}>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
             <div>
               <h3 className="font-headline text-headline-md text-light-primary">
@@ -221,15 +166,21 @@ export function AboutMentorSection() {
                 Verified milestones from board, engineering, and medical entrance examinations.
               </p>
             </div>
-            <Award className="w-6 h-6 text-light-secondary shrink-0 hidden sm:block" aria-hidden="true" />
+            <div className="hidden sm:flex w-10 h-10 rounded-lg bg-light-surface border border-light-outline-variant items-center justify-center text-light-secondary shadow-sm shrink-0">
+              <Award className="w-5 h-5" aria-hidden="true" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
             {MENTOR_ACHIEVEMENTS.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col gap-gutter-xs p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] transition-transform duration-200 hover:-translate-y-0.5 h-full"
+                className="group relative overflow-hidden flex flex-col gap-gutter-xs p-gutter-lg rounded-xl bg-light-surface border border-light-outline-variant/85 shadow-[var(--shadow-card)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-light-secondary/45 hover:shadow-[0_14px_30px_-10px_rgba(15,37,71,0.14)] h-full"
               >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-light-primary via-light-secondary to-electric opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
                 <span className="font-label text-label-sm text-light-secondary">{item.label}</span>
                 <span className="font-display text-headline-lg text-light-primary tabular-nums leading-tight">
                   {item.figure}
@@ -243,7 +194,11 @@ export function AboutMentorSection() {
         </div>
 
         {/* Academic Timeline */}
-        <div className="p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] flex flex-col gap-gutter-lg">
+        <div
+          className={`p-gutter-lg lg:p-gutter-xl rounded-2xl bg-light-surface border border-light-outline-variant/85 shadow-[var(--shadow-card)] flex flex-col gap-gutter-lg ${revealClass(
+            'delay-300'
+          )}`}
+        >
           <div>
             <h3 className="font-headline text-headline-md text-light-primary">
               Academic Journey
@@ -260,13 +215,13 @@ export function AboutMentorSection() {
                 className="relative flex flex-col gap-gutter-sm pt-gutter-md md:pt-0"
               >
                 <div className="flex items-center gap-gutter-sm">
-                  <span className="w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant text-light-primary font-mono text-label-sm flex items-center justify-center shrink-0 tabular-nums">
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary font-mono text-label-sm flex items-center justify-center shrink-0 tabular-nums shadow-sm">
                     {milestone.step}
                   </span>
                   {index < ACADEMIC_TIMELINE.length - 1 && (
                     <span
                       aria-hidden="true"
-                      className="hidden md:block flex-1 h-px bg-light-outline-variant"
+                      className="hidden md:block flex-1 h-[2px] rounded-full bg-gradient-to-r from-light-secondary/40 to-electric/25"
                     />
                   )}
                 </div>
@@ -280,10 +235,18 @@ export function AboutMentorSection() {
         </div>
 
         {/* Student Improvement Highlight + Why I Started Seat Sprint */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch ${revealClass(
+            'delay-300'
+          )}`}
+        >
           {/* Dedicated 706 Aakash Test Series Highlight */}
-          <article className="lg:col-span-7 p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-primary text-light-on-primary shadow-[var(--shadow-navy)] flex flex-col justify-between gap-gutter-lg h-full">
-            <div className="flex flex-col gap-gutter-md">
+          <article className="relative overflow-hidden lg:col-span-7 p-gutter-lg lg:p-gutter-xl rounded-2xl bg-gradient-to-br from-light-primary via-[#122F5B] to-[#0B3463] text-light-on-primary shadow-[var(--shadow-navy)] flex flex-col justify-between gap-gutter-lg h-full">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-electric/20 blur-3xl"
+            />
+            <div className="relative flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <span className="font-label text-label-sm text-electric tracking-wide">
                   {STUDENT_HIGHLIGHT.eyebrow}
@@ -313,14 +276,14 @@ export function AboutMentorSection() {
               </p>
             </div>
 
-            <p className="pt-gutter-md border-t border-light-secondary font-body text-body-sm text-light-primary-container">
+            <p className="relative pt-gutter-md border-t border-light-secondary/60 font-body text-body-sm text-light-primary-container">
               {STUDENT_HIGHLIGHT.disclaimer}
             </p>
           </article>
 
           {/* Why I Started Seat Sprint */}
-          <article className="lg:col-span-5 p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] flex flex-col gap-gutter-md h-full">
-            <div className="w-10 h-10 rounded-md bg-light-surface-container text-light-secondary flex items-center justify-center shrink-0">
+          <article className="lg:col-span-5 p-gutter-lg lg:p-gutter-xl rounded-2xl bg-light-surface border border-light-outline-variant/85 shadow-[var(--shadow-card)] flex flex-col gap-gutter-md h-full">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-light-surface-container to-soft-blue border border-light-secondary/20 text-light-secondary flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5" aria-hidden="true" />
             </div>
             <h3 className="font-headline text-headline-md text-light-primary">
@@ -340,7 +303,7 @@ export function AboutMentorSection() {
         </div>
 
         {/* Mentorship Philosophy */}
-        <div className="flex flex-col gap-gutter-lg">
+        <div className={`flex flex-col gap-gutter-lg ${revealClass('delay-300')}`}>
           <h3 className="font-headline text-headline-md text-light-primary">
             {PHILOSOPHY_SECTION.heading}
           </h3>
@@ -348,7 +311,7 @@ export function AboutMentorSection() {
             {PHILOSOPHY_SECTION.principles.map((principle) => (
               <article
                 key={principle.number}
-                className="flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant transition-transform duration-200 hover:-translate-y-0.5 h-full"
+                className="flex flex-col gap-gutter-sm p-gutter-lg rounded-xl bg-light-surface border border-light-outline-variant/85 shadow-[var(--shadow-card)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-light-secondary/45 h-full"
               >
                 <span className="font-mono text-label-sm text-light-secondary tabular-nums">
                   {principle.number}
@@ -363,13 +326,21 @@ export function AboutMentorSection() {
         </div>
 
         {/* Bottom CTA Strip */}
-        <div className="p-gutter-lg lg:p-gutter-xl rounded-xl bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div
+          className={`relative overflow-hidden p-gutter-lg lg:p-gutter-xl rounded-2xl bg-light-surface border border-light-secondary/25 shadow-[var(--shadow-card)] flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg ${revealClass(
+            'delay-300'
+          )}`}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-light-primary via-light-secondary to-electric"
+          />
           <h3 className="font-headline text-headline-md text-light-primary text-balance">
             {MENTOR_CTA.heading}
           </h3>
           <a
             href={MENTOR_CTA.href}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-opacity duration-state-change shrink-0 whitespace-nowrap"
           >
             <span>{MENTOR_CTA.buttonLabel}</span>
             <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />

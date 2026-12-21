@@ -1,4 +1,5 @@
 import { Handshake, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { getRevealClass, useScrollReveal } from '../hooks/useScrollReveal';
 
 const STEPS = [
   {
@@ -27,11 +28,18 @@ const STEPS = [
   },
 ];
 
+const STEP_DELAYS = ['delay-75', 'delay-150', 'delay-300'];
+
 export function HowItWorksSection() {
+  const { ref: sectionRef, visible: isVisible } = useScrollReveal<HTMLElement>();
+
   return (
-    <section className="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant">
+    <section
+      ref={sectionRef}
+      className="bg-light-surface-container-low py-section lg:py-section-lg border-b border-light-outline-variant"
+    >
       <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
-        <div className="max-w-2xl mb-section-sm">
+        <div className={`max-w-2xl mb-section-sm ${getRevealClass(isVisible)}`}>
           <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary mb-gutter-sm text-balance">
             How Seat Sprint works
           </h2>
@@ -41,12 +49,15 @@ export function HowItWorksSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
-          {STEPS.map((step) => {
+          {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.number}
-                className="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant"
+                className={`service-card-hover flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant shadow-[var(--shadow-card)] ${getRevealClass(
+                  isVisible,
+                  STEP_DELAYS[index] ?? ''
+                )}`}
               >
                 <div className="flex items-center justify-between">
                   <div

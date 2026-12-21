@@ -4,16 +4,20 @@ import {
   SEAT_SPRINT_ADVICE_POINTS,
   WHY_CHECK_POINTS,
 } from '../data/mentorshipData';
+import { getRevealClass, useScrollReveal } from '../hooks/useScrollReveal';
 
 export function WhySeatSprintSection() {
+  const { ref: sectionRef, visible: isVisible } = useScrollReveal<HTMLElement>();
+
   return (
     <section
+      ref={sectionRef}
       id="why-seat-sprint"
       className="bg-light-surface py-section lg:py-section-lg border-b border-light-outline-variant"
     >
       <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-          <div className="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div className={`lg:col-span-5 flex flex-col gap-gutter-md ${getRevealClass(isVisible)}`}>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary text-balance">
               Why Seat Sprint instead of generic advice?
             </h2>
@@ -36,7 +40,12 @@ export function WhySeatSprintSection() {
 
           {/* Comparison Cards */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <div className="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div
+              className={`p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md ${getRevealClass(
+                isVisible,
+                'delay-150'
+              )}`}
+            >
               <div className="flex items-center gap-gutter-sm">
                 <X className="w-5 h-5 text-light-outline shrink-0" aria-hidden="true" />
                 <h3 className="font-headline text-title-md text-light-on-surface-variant">
@@ -59,7 +68,12 @@ export function WhySeatSprintSection() {
               </ul>
             </div>
 
-            <div className="p-gutter-lg rounded-lg bg-light-surface border-2 border-light-primary shadow-[var(--shadow-workspace)] flex flex-col gap-gutter-md">
+            <div
+              className={`service-card-hover p-gutter-lg rounded-lg bg-light-surface border-2 border-light-primary shadow-[var(--shadow-workspace)] flex flex-col gap-gutter-md ${getRevealClass(
+                isVisible,
+                'delay-200'
+              )}`}
+            >
               <div className="flex items-center gap-gutter-sm">
                 <BadgeCheck className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
                 <h3 className="font-headline text-title-md text-light-primary">
